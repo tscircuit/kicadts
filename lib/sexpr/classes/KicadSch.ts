@@ -12,6 +12,7 @@ import { Paper } from "./Paper"
 import { Property } from "./Property"
 import { Label } from "./Label"
 import { GlobalLabel } from "./GlobalLabel"
+import { HierarchicalLabel } from "./HierarchicalLabel"
 import { SchematicSymbol } from "./Symbol"
 import { SchematicText } from "./SchematicText"
 import { Sheet } from "./Sheet"
@@ -50,6 +51,7 @@ const MULTI_CHILD_TOKENS = new Set([
   "text",
   "label",
   "global_label",
+  "hierarchical_label",
   "junction",
   "bus_entry",
   "bus",
@@ -87,6 +89,7 @@ export interface KicadSchConstructorParams {
   texts?: SchematicText[]
   labels?: Label[]
   globalLabels?: GlobalLabel[]
+  hierarchicalLabels?: HierarchicalLabel[]
   busEntries?: BusEntry[]
   buses?: Bus[]
   wires?: Wire[]
@@ -121,6 +124,7 @@ export class KicadSch extends SxClass {
   private _texts: SchematicText[] = []
   private _labels: Label[] = []
   private _globalLabels: GlobalLabel[] = []
+  private _hierarchicalLabels: HierarchicalLabel[] = []
   private _busEntries: BusEntry[] = []
   private _buses: Bus[] = []
   private _wires: Wire[] = []
@@ -211,6 +215,10 @@ export class KicadSch extends SxClass {
 
     if (params.globalLabels !== undefined) {
       this.globalLabels = params.globalLabels
+    }
+
+    if (params.hierarchicalLabels !== undefined) {
+      this.hierarchicalLabels = params.hierarchicalLabels
     }
 
     if (params.busEntries !== undefined) {
@@ -318,6 +326,8 @@ export class KicadSch extends SxClass {
       texts: (arrayPropertyMap.text as SchematicText[]) ?? [],
       labels: (arrayPropertyMap.label as Label[]) ?? [],
       globalLabels: (arrayPropertyMap.global_label as GlobalLabel[]) ?? [],
+      hierarchicalLabels:
+        (arrayPropertyMap.hierarchical_label as HierarchicalLabel[]) ?? [],
       junctions: (arrayPropertyMap.junction as Junction[]) ?? [],
       busEntries: (arrayPropertyMap.bus_entry as BusEntry[]) ?? [],
       buses: (arrayPropertyMap.bus as Bus[]) ?? [],
@@ -486,6 +496,14 @@ export class KicadSch extends SxClass {
     this._globalLabels = [...value]
   }
 
+  get hierarchicalLabels(): HierarchicalLabel[] {
+    return [...this._hierarchicalLabels]
+  }
+
+  set hierarchicalLabels(value: HierarchicalLabel[]) {
+    this._hierarchicalLabels = [...value]
+  }
+
   get junctions(): Junction[] {
     return [...this._junctions]
   }
@@ -586,6 +604,7 @@ export class KicadSch extends SxClass {
     children.push(...this._texts)
     children.push(...this._labels)
     children.push(...this._globalLabels)
+    children.push(...this._hierarchicalLabels)
     children.push(...this._junctions)
     children.push(...this._busEntries)
     children.push(...this._buses)
