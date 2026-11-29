@@ -3,14 +3,13 @@ import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import "./DimensionFormat"
 import "./DimensionHeight"
 import "./DimensionLeaderLength"
-import "./DimensionLocked"
+import { DimensionLocked } from "./DimensionLocked"
 import "./DimensionOrientation"
 import "./DimensionStyle"
 import "./DimensionType"
 import type { DimensionFormat } from "./DimensionFormat"
 import type { DimensionHeight } from "./DimensionHeight"
 import type { DimensionLeaderLength } from "./DimensionLeaderLength"
-import type { DimensionLocked } from "./DimensionLocked"
 import type { DimensionOrientation } from "./DimensionOrientation"
 import type { DimensionStyle } from "./DimensionStyle"
 import type { DimensionType } from "./DimensionType"
@@ -72,15 +71,27 @@ export class Dimension extends SxClass {
       }
     }
 
+    let hasBareLocked = false
     for (const primitive of primitiveSexprs) {
       if (!Array.isArray(primitive)) {
+        if (primitive === "locked") {
+          if (hasBareLocked || propertyMap.locked !== undefined) {
+            throw new Error(
+              'dimension does not support repeated child token "locked"',
+            )
+          }
+          hasBareLocked = true
+          continue
+        }
         throw new Error(
           `dimension encountered unexpected primitive child ${JSON.stringify(primitive)}`,
         )
       }
     }
 
-    dimension._sxLocked = propertyMap.locked as DimensionLocked | undefined
+    dimension._sxLocked = hasBareLocked
+      ? new DimensionLocked(true)
+      : (propertyMap.locked as DimensionLocked | undefined)
     dimension._sxType = propertyMap.type as DimensionType | undefined
     dimension._sxLayer = propertyMap.layer as Layer | undefined
     dimension._sxTstamp = propertyMap.tstamp as Tstamp | undefined
@@ -133,6 +144,14 @@ export class Dimension extends SxClass {
     return children
   }
 
+  get locked(): DimensionLocked | undefined {
+    return this._sxLocked
+  }
+
+  get type(): DimensionType | undefined {
+    return this._sxType
+  }
+
   get tstamp(): Tstamp | undefined {
     return this._sxTstamp
   }
@@ -151,6 +170,18 @@ export class Dimension extends SxClass {
 
   get height(): DimensionHeight | undefined {
     return this._sxHeight
+  }
+
+  get orientation(): DimensionOrientation | undefined {
+    return this._sxOrientation
+  }
+
+  get leaderLength(): DimensionLeaderLength | undefined {
+    return this._sxLeaderLength
+  }
+
+  get format(): DimensionFormat | undefined {
+    return this._sxFormat
   }
 
   get style(): DimensionStyle | undefined {
