@@ -27,7 +27,7 @@ type Constructor = new (params?: {
 }) => Port
 const parse = (source: string) => sexpr.parseKicadSch(source) as Schematic
 
-test.failing("hierarchical labels preserve the five shapes, rotations, and text effects", () => {
+test("hierarchical labels preserve the five shapes, rotations, and text effects", () => {
   for (const shape of [
     "input",
     "output",
@@ -60,7 +60,7 @@ test.failing("hierarchical labels preserve the five shapes, rotations, and text 
   }
 })
 
-test.failing("hierarchical labels support public construction, editing, and copied collections", () => {
+test("hierarchical labels support public construction, editing, and copied collections", () => {
   const Label = (sexpr as unknown as { HierarchicalLabel: Constructor })
     .HierarchicalLabel
   expect(Label).toBeFunction()
@@ -110,7 +110,7 @@ test.failing("hierarchical labels support public construction, editing, and copi
   expect(new Label().shape).toBe("input")
 })
 
-test.failing("hierarchical labels register only under schematics and remain distinct from other labels", () => {
+test("hierarchical labels register only under schematics and remain distinct from other labels", () => {
   const schematic =
     parse(`(kicad_sch (label "LOCAL") (global_label "GLOBAL" (shape passive))
     (hierarchical_label "FIRST" (shape input)) (hierarchical_label "SECOND" (shape output)))`)
@@ -143,7 +143,7 @@ test.failing("hierarchical labels register only under schematics and remain dist
   ).toThrow()
 })
 
-test.failing("hierarchical labels reject malformed values, shapes, flags, and unsupported fields", () => {
+test("hierarchical labels reject malformed values, shapes, flags, and unsupported fields", () => {
   const cases = [
     ["(hierarchical_label)", /expects a string value/],
     ["(hierarchical_label 123)", /expects a string value/],
@@ -173,7 +173,7 @@ test.failing("hierarchical labels reject malformed values, shapes, flags, and un
     expect(() => parse(`(kicad_sch ${source})`)).toThrow(message)
 })
 
-test.failing("hierarchical labels reject genuinely duplicated singleton fields", () => {
+test("hierarchical labels reject genuinely duplicated singleton fields", () => {
   for (const field of [
     "(shape input)",
     "(at 1 2 0)",
