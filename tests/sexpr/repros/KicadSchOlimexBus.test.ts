@@ -8,6 +8,7 @@ import {
 type Expression = PrimitiveSExpr[]
 type BusSchematic = KicadSch & { buses: Bus[]; busEntries: BusEntry[] }
 
+// Source: https://github.com/OLIMEX/ESP32-POE/blob/deb38a377d50eadb04ddc7118a17a5ae58b1ee53/HARDWARE/ESP32-PoE-hardware-revision-M2/ESP32-PoE_Rev_M2.kicad_sch
 async function originalBusGeometry() {
   const source = await Bun.file(
     new URL(
