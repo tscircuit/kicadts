@@ -135,7 +135,7 @@ test("Cynthion clock fixture contains an output port attached to its clock wire"
   )
 })
 
-test.failing("the complete Cynthion clock sheet preserves its hierarchical port on round-trip", async () => {
+test("the complete Cynthion clock sheet preserves its hierarchical port on round-trip", async () => {
   const { source, children } = await originalClock()
   let schematic: ClockSchematic | undefined
   let failure: unknown
