@@ -116,7 +116,7 @@ test("Olimex fixture retains all original buses and entry directions", async () 
   await matchSvgSnapshot("olimex-buses-source", renderGeometry(geometry))
 })
 
-test.failing("Olimex buses and bus entries parse and round-trip without geometry loss", async () => {
+test("Olimex buses and bus entries parse and round-trip without geometry loss", async () => {
   const geometry = await originalBusGeometry()
   let schematic: BusSchematic | undefined
   let failure: unknown

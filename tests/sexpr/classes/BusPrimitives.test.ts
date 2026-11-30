@@ -9,7 +9,7 @@ function parse(source: string): SxClass {
   }) as SxClass
 }
 
-test.failing("bus primitives accept singleton fields and preserve their values", () => {
+test("bus primitives accept singleton fields and preserve their values", () => {
   for (const width of [2.54, -2.54]) {
     const uuid =
       width > 0
