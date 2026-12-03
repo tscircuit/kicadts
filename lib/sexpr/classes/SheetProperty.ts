@@ -5,6 +5,7 @@ import { quoteSExprString } from "../utils/quoteSExprString"
 import { toStringValue } from "../utils/toStringValue"
 import { At } from "./At"
 import { PropertyDoNotAutoplace } from "./PropertyDoNotAutoplace"
+import { PropertyHide } from "./PropertyHide"
 import { PropertyShowName } from "./PropertyShowName"
 import { TextEffects } from "./TextEffects"
 import { SymbolPropertyId as PropertyId } from "./Symbol"
@@ -18,6 +19,7 @@ export class SheetProperty extends SxClass {
   value: string
   private _sxId?: PropertyId
   private _sxAt?: At
+  private _sxHide?: PropertyHide
   private _sxShowName?: PropertyShowName
   private _sxDoNotAutoplace?: PropertyDoNotAutoplace
   private _sxEffects?: TextEffects
@@ -27,6 +29,7 @@ export class SheetProperty extends SxClass {
     value: string
     id?: number | PropertyId
     at?: At
+    hidden?: boolean | PropertyHide
     showName?: boolean | PropertyShowName
     doNotAutoplace?: boolean | PropertyDoNotAutoplace
     effects?: TextEffects
@@ -36,6 +39,7 @@ export class SheetProperty extends SxClass {
     this.value = params.value
     this.id = params.id
     this.at = params.at
+    this.hidden = params.hidden
     this.showName = params.showName
     this.doNotAutoplace = params.doNotAutoplace
     this.effects = params.effects
@@ -63,6 +67,7 @@ export class SheetProperty extends SxClass {
       value,
       id: propertyMap.id as PropertyId | undefined,
       at: propertyMap.at as At | undefined,
+      hidden: propertyMap.hide as PropertyHide | undefined,
       showName: propertyMap.show_name as PropertyShowName | undefined,
       doNotAutoplace: propertyMap.do_not_autoplace as
         | PropertyDoNotAutoplace
@@ -93,6 +98,22 @@ export class SheetProperty extends SxClass {
 
   set at(value: At | undefined) {
     this._sxAt = value
+  }
+
+  get hidden(): boolean | undefined {
+    return this._sxHide?.value
+  }
+
+  set hidden(value: boolean | PropertyHide | undefined) {
+    if (value === undefined) {
+      this._sxHide = undefined
+      return
+    }
+    if (value instanceof PropertyHide) {
+      this._sxHide = value
+      return
+    }
+    this._sxHide = new PropertyHide(value)
   }
 
   get showName(): boolean | undefined {
@@ -135,6 +156,7 @@ export class SheetProperty extends SxClass {
     const children: SxClass[] = []
     if (this._sxId) children.push(this._sxId)
     if (this._sxAt) children.push(this._sxAt)
+    if (this._sxHide) children.push(this._sxHide)
     if (this._sxShowName) children.push(this._sxShowName)
     if (this._sxDoNotAutoplace) children.push(this._sxDoNotAutoplace)
     if (this._sxEffects) children.push(this._sxEffects)
