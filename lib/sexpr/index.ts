@@ -32,6 +32,8 @@ export * from "./classes/BusAliasMembers"
 export * from "./classes/Junction"
 export * from "./classes/NoConnect"
 export * from "./classes/SchematicArc"
+export * from "./classes/SchematicCircle"
+export * from "./classes/Bezier"
 export * from "./classes/Polyline" // Exports Polyline, SchematicPolyline, SymbolPolyline
 export * from "./classes/BusEntry"
 export * from "./classes/Label"
