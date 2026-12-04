@@ -1,5 +1,7 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
+import { EmbeddedFiles } from "./EmbeddedFiles"
+import { EmbeddedFonts } from "./EmbeddedFonts"
 import { KicadSymbolLibGenerator } from "./KicadSymbolLibGenerator"
 import { KicadSymbolLibGeneratorVersion } from "./KicadSymbolLibGeneratorVersion"
 import { KicadSymbolLibVersion } from "./KicadSymbolLibVersion"
@@ -9,6 +11,8 @@ const SINGLE_CHILD_TOKENS = new Set([
   "version",
   "generator",
   "generator_version",
+  "embedded_fonts",
+  "embedded_files",
 ])
 
 const MULTI_CHILD_TOKENS = new Set(["symbol"])
@@ -22,6 +26,8 @@ export interface KicadSymbolLibConstructorParams {
   version?: number | KicadSymbolLibVersion
   generator?: string | KicadSymbolLibGenerator
   generatorVersion?: string | KicadSymbolLibGeneratorVersion
+  embeddedFonts?: EmbeddedFonts
+  embeddedFiles?: EmbeddedFiles
   symbols?: SchematicSymbol[]
 }
 
@@ -32,6 +38,8 @@ export class KicadSymbolLib extends SxClass {
   private _sxVersion?: KicadSymbolLibVersion
   private _sxGenerator?: KicadSymbolLibGenerator
   private _sxGeneratorVersion?: KicadSymbolLibGeneratorVersion
+  private _sxEmbeddedFonts?: EmbeddedFonts
+  private _sxEmbeddedFiles?: EmbeddedFiles
   private _symbols: SchematicSymbol[] = []
 
   constructor(params: KicadSymbolLibConstructorParams = {}) {
@@ -53,6 +61,14 @@ export class KicadSymbolLib extends SxClass {
       this._sxGeneratorVersion = params.generatorVersion
     } else if (params.generatorVersion !== undefined) {
       this.generatorVersion = params.generatorVersion
+    }
+
+    if (params.embeddedFonts !== undefined) {
+      this.embeddedFonts = params.embeddedFonts
+    }
+
+    if (params.embeddedFiles !== undefined) {
+      this.embeddedFiles = params.embeddedFiles
     }
 
     if (params.symbols !== undefined) {
@@ -106,6 +122,8 @@ export class KicadSymbolLib extends SxClass {
       generatorVersion: propertyMap.generator_version as
         | KicadSymbolLibGeneratorVersion
         | undefined,
+      embeddedFonts: propertyMap.embedded_fonts as EmbeddedFonts | undefined,
+      embeddedFiles: propertyMap.embedded_files as EmbeddedFiles | undefined,
       symbols: (arrayPropertyMap.symbol as SchematicSymbol[]) ?? [],
     })
   }
@@ -139,6 +157,22 @@ export class KicadSymbolLib extends SxClass {
         : new KicadSymbolLibGeneratorVersion(value)
   }
 
+  get embeddedFonts(): EmbeddedFonts | undefined {
+    return this._sxEmbeddedFonts
+  }
+
+  set embeddedFonts(value: EmbeddedFonts | undefined) {
+    this._sxEmbeddedFonts = value
+  }
+
+  get embeddedFiles(): EmbeddedFiles | undefined {
+    return this._sxEmbeddedFiles
+  }
+
+  set embeddedFiles(value: EmbeddedFiles | undefined) {
+    this._sxEmbeddedFiles = value
+  }
+
   get symbols(): SchematicSymbol[] {
     return [...this._symbols]
   }
@@ -152,6 +186,8 @@ export class KicadSymbolLib extends SxClass {
     if (this._sxVersion) children.push(this._sxVersion)
     if (this._sxGenerator) children.push(this._sxGenerator)
     if (this._sxGeneratorVersion) children.push(this._sxGeneratorVersion)
+    if (this._sxEmbeddedFonts) children.push(this._sxEmbeddedFonts)
+    if (this._sxEmbeddedFiles) children.push(this._sxEmbeddedFiles)
     children.push(...this._symbols)
     return children
   }
