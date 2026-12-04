@@ -15,7 +15,9 @@ import { GlobalLabel } from "./GlobalLabel"
 import { SchematicSymbol } from "./Symbol"
 import { SchematicText } from "./SchematicText"
 import { Sheet } from "./Sheet"
+import { EmbeddedFiles } from "./EmbeddedFiles"
 import { EmbeddedFonts } from "./EmbeddedFonts"
+import { Group } from "./Group"
 import { SheetInstances } from "./SheetInstances"
 import { TitleBlock } from "./TitleBlock"
 import { Uuid } from "./Uuid"
@@ -38,6 +40,7 @@ const SINGLE_CHILD_TOKENS = new Set([
   "title_block",
   "lib_symbols",
   "embedded_fonts",
+  "embedded_files",
   "symbol_instances",
 ])
 
@@ -55,12 +58,13 @@ const MULTI_CHILD_TOKENS = new Set([
   "bus",
   "wire",
   "no_connect",
-  "sheet_instances",
   "arc",
   "polyline",
   "rectangle",
   "text_box",
   "table",
+  "group",
+  "sheet_instances",
 ])
 
 const SUPPORTED_CHILD_TOKENS = new Set([
@@ -79,6 +83,7 @@ export interface KicadSchConstructorParams {
   libSymbols?: LibSymbols
   sheetInstances?: SheetInstances | SheetInstances[]
   embeddedFonts?: EmbeddedFonts
+  embeddedFiles?: EmbeddedFiles
   symbolInstances?: LegacySymbolInstances
   properties?: Property[]
   images?: Image[]
@@ -97,6 +102,7 @@ export interface KicadSchConstructorParams {
   rectangles?: SchematicRectangle[]
   textBoxes?: SchematicTextBox[]
   tables?: SchematicTable[]
+  groups?: Group[]
 }
 
 export class KicadSch extends SxClass {
@@ -113,6 +119,7 @@ export class KicadSch extends SxClass {
   private _busAliases: BusAlias[] = []
   private _sheetInstances: SheetInstances[] = []
   private _sxEmbeddedFonts?: EmbeddedFonts
+  private _sxEmbeddedFiles?: EmbeddedFiles
   private _sxSymbolInstances?: LegacySymbolInstances
   private _properties: Property[] = []
   private _images: Image[] = []
@@ -131,6 +138,7 @@ export class KicadSch extends SxClass {
   private _rectangles: SchematicRectangle[] = []
   private _textBoxes: SchematicTextBox[] = []
   private _tables: SchematicTable[] = []
+  private _groups: Group[] = []
 
   constructor(params: KicadSchConstructorParams = {}) {
     super()
@@ -179,6 +187,10 @@ export class KicadSch extends SxClass {
 
     if (params.embeddedFonts !== undefined) {
       this.embeddedFonts = params.embeddedFonts
+    }
+
+    if (params.embeddedFiles !== undefined) {
+      this.embeddedFiles = params.embeddedFiles
     }
 
     if (params.symbolInstances !== undefined) {
@@ -251,6 +263,9 @@ export class KicadSch extends SxClass {
     if (params.tables !== undefined) {
       this.tables = params.tables
     }
+    if (params.groups !== undefined) {
+      this.groups = params.groups
+    }
   }
 
   static override fromSexprPrimitives(
@@ -308,6 +323,7 @@ export class KicadSch extends SxClass {
         | SheetInstances[]
         | undefined,
       embeddedFonts: propertyMap.embedded_fonts as EmbeddedFonts | undefined,
+      embeddedFiles: propertyMap.embedded_files as EmbeddedFiles | undefined,
       symbolInstances: propertyMap.symbol_instances as
         | LegacySymbolInstances
         | undefined,
@@ -328,6 +344,7 @@ export class KicadSch extends SxClass {
       rectangles: (arrayPropertyMap.rectangle as SchematicRectangle[]) ?? [],
       textBoxes: (arrayPropertyMap.text_box as SchematicTextBox[]) ?? [],
       tables: (arrayPropertyMap.table as SchematicTable[]) ?? [],
+      groups: (arrayPropertyMap.group as Group[]) ?? [],
     })
   }
 
@@ -428,6 +445,14 @@ export class KicadSch extends SxClass {
 
   set embeddedFonts(value: EmbeddedFonts | undefined) {
     this._sxEmbeddedFonts = value
+  }
+
+  get embeddedFiles(): EmbeddedFiles | undefined {
+    return this._sxEmbeddedFiles
+  }
+
+  set embeddedFiles(value: EmbeddedFiles | undefined) {
+    this._sxEmbeddedFiles = value
   }
 
   get properties(): Property[] {
@@ -566,6 +591,14 @@ export class KicadSch extends SxClass {
     this._tables = [...value]
   }
 
+  get groups(): Group[] {
+    return [...this._groups]
+  }
+
+  set groups(value: Group[]) {
+    this._groups = [...value]
+  }
+
   override getChildren(): SxClass[] {
     const children: SxClass[] = []
     if (this._sxVersion) children.push(this._sxVersion)
@@ -579,6 +612,7 @@ export class KicadSch extends SxClass {
     children.push(...this._sheetInstances)
     if (this._sxSymbolInstances) children.push(this._sxSymbolInstances)
     if (this._sxEmbeddedFonts) children.push(this._sxEmbeddedFonts)
+    if (this._sxEmbeddedFiles) children.push(this._sxEmbeddedFiles)
     children.push(...this._properties)
     children.push(...this._images)
     children.push(...this._sheets)
@@ -596,6 +630,7 @@ export class KicadSch extends SxClass {
     children.push(...this._rectangles)
     children.push(...this._textBoxes)
     children.push(...this._tables)
+    children.push(...this._groups)
     return children
   }
 }
