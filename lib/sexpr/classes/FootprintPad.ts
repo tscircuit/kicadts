@@ -24,6 +24,7 @@ import { PadSolderPasteMarginRatio } from "./PadSolderPasteMarginRatio"
 import { PadThermalGap } from "./PadThermalGap"
 import { PadThermalWidth } from "./PadThermalWidth"
 import { PadThermalBridgeAngle } from "./PadThermalBridgeAngle"
+import { PadThermalBridgeWidth } from "./PadThermalBridgeWidth"
 import { PadZoneConnect } from "./PadZoneConnect"
 import { PadZoneLayerConnections } from "./PadZoneLayerConnections"
 import { PadProperty } from "./PadProperty"
@@ -58,6 +59,7 @@ const SINGLE_TOKENS = new Set([
   "zone_connect",
   "zone_layer_connections",
   "thermal_width",
+  "thermal_bridge_width",
   "thermal_gap",
   "thermal_bridge_angle",
   "options",
@@ -112,6 +114,7 @@ export interface FootprintPadConstructorParams {
   zoneConnect?: number | PadZoneConnect
   zoneLayerConnections?: PadZoneLayerConnections
   thermalWidth?: number | PadThermalWidth
+  thermalBridgeWidth?: number | PadThermalBridgeWidth
   thermalGap?: number | PadThermalGap
   thermalBridgeAngle?: number | PadThermalBridgeAngle
   options?: PadOptions
@@ -154,6 +157,7 @@ export class FootprintPad extends SxClass {
   private _sxZoneConnect?: PadZoneConnect
   private _sxZoneLayerConnections?: PadZoneLayerConnections
   private _sxThermalWidth?: PadThermalWidth
+  private _sxThermalBridgeWidth?: PadThermalBridgeWidth
   private _sxThermalGap?: PadThermalGap
   private _sxThermalBridgeAngle?: PadThermalBridgeAngle
   private _sxOptions?: PadOptions
@@ -212,6 +216,8 @@ export class FootprintPad extends SxClass {
     if (p.zoneLayerConnections !== undefined)
       this.zoneLayerConnections = p.zoneLayerConnections
     if (p.thermalWidth !== undefined) this.thermalWidth = p.thermalWidth
+    if (p.thermalBridgeWidth !== undefined)
+      this.thermalBridgeWidth = p.thermalBridgeWidth
     if (p.thermalGap !== undefined) this.thermalGap = p.thermalGap
     if (p.thermalBridgeAngle !== undefined)
       this.thermalBridgeAngle = p.thermalBridgeAngle
@@ -314,6 +320,7 @@ export class FootprintPad extends SxClass {
     ensureSingle(arrayPropertyMap, "zone_connect")
     ensureSingle(arrayPropertyMap, "zone_layer_connections")
     ensureSingle(arrayPropertyMap, "thermal_width")
+    ensureSingle(arrayPropertyMap, "thermal_bridge_width")
     ensureSingle(arrayPropertyMap, "thermal_gap")
     ensureSingle(arrayPropertyMap, "thermal_bridge_angle")
     ensureSingle(arrayPropertyMap, "options")
@@ -358,6 +365,9 @@ export class FootprintPad extends SxClass {
       | undefined
     pad._sxThermalWidth = propertyMap.thermal_width as
       | PadThermalWidth
+      | undefined
+    pad._sxThermalBridgeWidth = propertyMap.thermal_bridge_width as
+      | PadThermalBridgeWidth
       | undefined
     pad._sxThermalGap = propertyMap.thermal_gap as PadThermalGap | undefined
     pad._sxThermalBridgeAngle = propertyMap.thermal_bridge_angle as
@@ -706,6 +716,19 @@ export class FootprintPad extends SxClass {
       typeof value === "number" ? new PadThermalGap(value) : value
   }
 
+  get thermalBridgeWidth(): number | undefined {
+    return this._sxThermalBridgeWidth?.value
+  }
+
+  set thermalBridgeWidth(value: number | PadThermalBridgeWidth | undefined) {
+    if (value === undefined) {
+      this._sxThermalBridgeWidth = undefined
+      return
+    }
+    this._sxThermalBridgeWidth =
+      typeof value === "number" ? new PadThermalBridgeWidth(value) : value
+  }
+
   get thermalBridgeAngle(): number | undefined {
     return this._sxThermalBridgeAngle?.value
   }
@@ -777,6 +800,7 @@ export class FootprintPad extends SxClass {
     if (this._sxZoneLayerConnections)
       children.push(this._sxZoneLayerConnections)
     if (this._sxThermalWidth) children.push(this._sxThermalWidth)
+    if (this._sxThermalBridgeWidth) children.push(this._sxThermalBridgeWidth)
     if (this._sxThermalGap) children.push(this._sxThermalGap)
     if (this._sxThermalBridgeAngle) children.push(this._sxThermalBridgeAngle)
     if (this._sxTstamp) children.push(this._sxTstamp)
