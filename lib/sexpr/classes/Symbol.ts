@@ -420,6 +420,17 @@ export class SymbolCircleRadius extends SxPrimitiveNumber {
 }
 SxClass.register(SymbolCircleRadius)
 
+/**
+ * Corner radius of a rounded rectangle (KiCad 10). KiCad writes it right after
+ * `end`, only when it isn't zero, in symbol and schematic rectangles alike.
+ */
+export class SymbolRectangleRadius extends SxPrimitiveNumber {
+  static override token = "radius"
+  static override parentToken = "rectangle"
+  token = "radius"
+}
+SxClass.register(SymbolRectangleRadius)
+
 abstract class SymbolFillBase extends SxClass {
   protected _sxType?: SymbolFillType
   protected _sxColor?: Color
@@ -536,6 +547,7 @@ export class SymbolRectangle extends SxClass {
 
   private _sxStart?: SymbolRectangleStart
   private _sxEnd?: SymbolRectangleEnd
+  private _sxRadius?: SymbolRectangleRadius
   private _sxStroke?: Stroke
   private _sxFill?: SymbolRectangleFill
 
@@ -550,16 +562,27 @@ export class SymbolRectangle extends SxClass {
 
     rectangle._sxStart = propertyMap.start as SymbolRectangleStart
     rectangle._sxEnd = propertyMap.end as SymbolRectangleEnd
+    rectangle._sxRadius = propertyMap.radius as SymbolRectangleRadius
     rectangle._sxStroke = propertyMap.stroke as Stroke
     rectangle._sxFill = propertyMap.fill as SymbolRectangleFill
 
     return rectangle
   }
 
+  get radius(): number | undefined {
+    return this._sxRadius?.value
+  }
+
+  set radius(value: number | undefined) {
+    this._sxRadius =
+      value === undefined ? undefined : new SymbolRectangleRadius(value)
+  }
+
   override getChildren(): SxClass[] {
     const children: SxClass[] = []
     if (this._sxStart) children.push(this._sxStart)
     if (this._sxEnd) children.push(this._sxEnd)
+    if (this._sxRadius) children.push(this._sxRadius)
     if (this._sxStroke) children.push(this._sxStroke)
     if (this._sxFill) children.push(this._sxFill)
     return children
