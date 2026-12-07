@@ -25,6 +25,7 @@ import { Uuid } from "./Uuid"
 import { Stroke } from "./Stroke"
 import { Color, type RGBAColor } from "./Color"
 import { SymbolLibName } from "./SymbolLibName"
+import { SymbolUnitName } from "./SymbolUnitName"
 import { SymbolTextBox } from "./SymbolTextBox"
 import { SymbolPolyline } from "./Polyline"
 import { SymbolArcRadius } from "./SymbolArcRadius"
@@ -770,6 +771,7 @@ export interface SchematicSymbolConstructorParams {
   at?: AtInput
   mirror?: string | Mirror
   unit?: number | SymbolUnit
+  unitName?: string | SymbolUnitName
   bodyStyle?: number | SymbolBodyStyle
   bodyStyles?: string | SymbolBodyStyles
   pinNumbers?: SymbolPinNumbers
@@ -804,6 +806,7 @@ export class SchematicSymbol extends SxClass {
   _sxAt?: At
   _sxMirror?: Mirror
   _sxUnit?: SymbolUnit
+  _sxUnitName?: SymbolUnitName
   _sxBodyStyle?: SymbolBodyStyle
   _sxBodyStyles?: SymbolBodyStyles
   _sxPinNumbers?: SymbolPinNumbers
@@ -840,6 +843,7 @@ export class SchematicSymbol extends SxClass {
     if (params.unit !== undefined)
       this.unit =
         typeof params.unit === "number" ? params.unit : params.unit.value
+    if (params.unitName !== undefined) this.unitName = params.unitName
     if (params.bodyStyle !== undefined) this.bodyStyle = params.bodyStyle
     if (params.bodyStyles !== undefined) this.bodyStyles = params.bodyStyles
     if (params.pinNumbers !== undefined) this.pinNumbers = params.pinNumbers
@@ -929,6 +933,19 @@ export class SchematicSymbol extends SxClass {
 
   set unit(value: number | undefined) {
     this._sxUnit = value === undefined ? undefined : SymbolUnit.from(value)
+  }
+
+  get unitName(): string | undefined {
+    return this._sxUnitName?.value
+  }
+
+  set unitName(value: string | SymbolUnitName | undefined) {
+    if (value === undefined) {
+      this._sxUnitName = undefined
+      return
+    }
+    this._sxUnitName =
+      value instanceof SymbolUnitName ? value : new SymbolUnitName(value)
   }
 
   get bodyStyle(): number | undefined {
@@ -1079,6 +1096,7 @@ export class SchematicSymbol extends SxClass {
     symbol._sxAt = propertyMap.at as At
     symbol._sxMirror = propertyMap.mirror as Mirror
     symbol._sxUnit = propertyMap.unit as SymbolUnit
+    symbol._sxUnitName = propertyMap.unit_name as SymbolUnitName | undefined
     symbol._sxBodyStyle = propertyMap.body_style as SymbolBodyStyle
     symbol._sxBodyStyles = propertyMap.body_styles as SymbolBodyStyles
     symbol._sxPinNumbers = propertyMap.pin_numbers as SymbolPinNumbers
@@ -1116,6 +1134,7 @@ export class SchematicSymbol extends SxClass {
     if (this._sxAt) children.push(this._sxAt)
     if (this._sxMirror) children.push(this._sxMirror)
     if (this._sxUnit) children.push(this._sxUnit)
+    if (this._sxUnitName) children.push(this._sxUnitName)
     if (this._sxBodyStyle) children.push(this._sxBodyStyle)
     if (this._sxBodyStyles) children.push(this._sxBodyStyles)
     if (this._sxPinNumbers) children.push(this._sxPinNumbers)
