@@ -9,6 +9,7 @@ import { Pts } from "./Pts"
 import { Xy } from "./Xy"
 import { FpPolyFill } from "./FpPolyFill"
 import { FpPolyLocked } from "./FpPolyLocked"
+import { FpPolyNet } from "./FpPolyNet"
 
 const SUPPORTED_TOKENS = new Set([
   "pts",
@@ -18,6 +19,7 @@ const SUPPORTED_TOKENS = new Set([
   "stroke",
   "fill",
   "locked",
+  "net",
   "tstamp",
   "uuid",
 ])
@@ -29,6 +31,7 @@ export interface FpPolyConstructorParams {
   stroke?: Stroke
   fill?: FpPolyFill | boolean
   locked?: boolean
+  net?: FpPolyNet | number
   tstamp?: Tstamp | string
   uuid?: Uuid | string
 }
@@ -43,6 +46,7 @@ export class FpPoly extends SxClass {
   private _sxStroke?: Stroke
   private _sxFill?: FpPolyFill
   private _sxLocked?: FpPolyLocked
+  private _sxNet?: FpPolyNet
   private _sxTstamp?: Tstamp
   private _sxUuid?: Uuid
 
@@ -54,6 +58,7 @@ export class FpPoly extends SxClass {
     if (params.stroke !== undefined) this.stroke = params.stroke
     if (params.fill !== undefined) this.fill = params.fill
     if (params.locked !== undefined) this.locked = params.locked
+    if (params.net !== undefined) this.net = params.net
     if (params.tstamp !== undefined) this.tstamp = params.tstamp
     if (params.uuid !== undefined) this.uuid = params.uuid
   }
@@ -115,6 +120,7 @@ export class FpPoly extends SxClass {
     const lockedClass = propertyMap.locked as FpPolyLocked | undefined
     fpPoly._sxLocked =
       lockedClass && lockedClass.value ? lockedClass : undefined
+    fpPoly._sxNet = propertyMap.net as FpPolyNet | undefined
     fpPoly._sxTstamp = propertyMap.tstamp as Tstamp | undefined
     fpPoly._sxUuid = propertyMap.uuid as Uuid | undefined
 
@@ -261,6 +267,18 @@ export class FpPoly extends SxClass {
     this._sxLocked = value ? new FpPolyLocked(true) : undefined
   }
 
+  get net(): FpPolyNet | undefined {
+    return this._sxNet
+  }
+
+  set net(value: FpPolyNet | number | undefined) {
+    if (value === undefined) {
+      this._sxNet = undefined
+      return
+    }
+    this._sxNet = value instanceof FpPolyNet ? value : new FpPolyNet(value)
+  }
+
   get tstamp(): Tstamp | undefined {
     return this._sxTstamp
   }
@@ -293,6 +311,7 @@ export class FpPoly extends SxClass {
     if (this._sxStroke) children.push(this._sxStroke)
     if (this._sxFill) children.push(this._sxFill)
     if (this._sxLocked) children.push(this._sxLocked)
+    if (this._sxNet) children.push(this._sxNet)
     if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxUuid) children.push(this._sxUuid)
     return children
