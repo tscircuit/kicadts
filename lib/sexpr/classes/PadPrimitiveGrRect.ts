@@ -13,14 +13,11 @@ export interface PadPrimitiveGrRectConstructorParams {
 }
 
 /**
- * A rectangle inside a custom pad's `primitives`. Unlike a board `gr_rect`, it
- * has no layer: it takes the pad's layers.
+ * A rectangle inside a custom pad's `primitives`, shared by `gr_rect` and
+ * `gr_bbox`. Unlike a board `gr_rect`, it has no layer: it takes the pad's
+ * layers. Its children are read with the board `gr_rect` classes.
  */
-export class PadPrimitiveGrRect extends SxClass {
-  static override token = "gr_rect"
-  static override parentToken = "primitives"
-  override token = "gr_rect"
-
+export abstract class PadPrimitiveRectShape extends SxClass {
   private _sxStart?: GrRectStart
   private _sxEnd?: GrRectEnd
   private _sxWidth?: Width
@@ -34,18 +31,14 @@ export class PadPrimitiveGrRect extends SxClass {
     if (params.fill !== undefined) this.fill = params.fill
   }
 
-  static override fromSexprPrimitives(
-    primitiveSexprs: PrimitiveSExpr[],
-  ): PadPrimitiveGrRect {
-    const rect = new PadPrimitiveGrRect()
-
+  protected readChildren(primitiveSexprs: PrimitiveSExpr[]): this {
     const { propertyMap, arrayPropertyMap } =
-      SxClass.parsePrimitivesToClassProperties(primitiveSexprs, this.token)
+      SxClass.parsePrimitivesToClassProperties(primitiveSexprs, "gr_rect")
 
     for (const token of Object.keys(propertyMap)) {
       if (!SUPPORTED_TOKENS.has(token)) {
         throw new Error(
-          `pad primitive gr_rect encountered unsupported child token "${token}"`,
+          `pad primitive ${this.token} encountered unsupported child token "${token}"`,
         )
       }
     }
@@ -53,29 +46,31 @@ export class PadPrimitiveGrRect extends SxClass {
     for (const [token, entries] of Object.entries(arrayPropertyMap)) {
       if (!SUPPORTED_TOKENS.has(token)) {
         throw new Error(
-          `pad primitive gr_rect encountered unsupported child token "${token}"`,
+          `pad primitive ${this.token} encountered unsupported child token "${token}"`,
         )
       }
       if (entries.length > 1) {
         throw new Error(
-          `pad primitive gr_rect does not support repeated "${token}" tokens`,
+          `pad primitive ${this.token} does not support repeated "${token}" tokens`,
         )
       }
     }
 
-    rect._sxStart = propertyMap.start as GrRectStart | undefined
-    rect._sxEnd = propertyMap.end as GrRectEnd | undefined
-    rect._sxWidth = propertyMap.width as Width | undefined
-    rect._sxFill = propertyMap.fill as GrRectFill | undefined
+    this._sxStart = propertyMap.start as GrRectStart | undefined
+    this._sxEnd = propertyMap.end as GrRectEnd | undefined
+    this._sxWidth = propertyMap.width as Width | undefined
+    this._sxFill = propertyMap.fill as GrRectFill | undefined
 
-    if (!rect._sxStart) {
-      throw new Error("pad primitive gr_rect requires a start child token")
+    if (!this._sxStart) {
+      throw new Error(
+        `pad primitive ${this.token} requires a start child token`,
+      )
     }
-    if (!rect._sxEnd) {
-      throw new Error("pad primitive gr_rect requires an end child token")
+    if (!this._sxEnd) {
+      throw new Error(`pad primitive ${this.token} requires an end child token`)
     }
 
-    return rect
+    return this
   }
 
   get start(): GrRectStart | undefined {
@@ -144,7 +139,7 @@ export class PadPrimitiveGrRect extends SxClass {
   }
 
   override getString(): string {
-    const lines = ["(gr_rect"]
+    const lines = [`(${this.token}`]
     for (const child of this.getChildren()) {
       lines.push(child.getStringIndented())
     }
@@ -152,4 +147,35 @@ export class PadPrimitiveGrRect extends SxClass {
     return lines.join("\n")
   }
 }
+
+/** A rectangle that is part of a custom pad's shape. */
+export class PadPrimitiveGrRect extends PadPrimitiveRectShape {
+  static override token = "gr_rect"
+  static override parentToken = "primitives"
+  override token = "gr_rect"
+
+  static override fromSexprPrimitives(
+    primitiveSexprs: PrimitiveSExpr[],
+  ): PadPrimitiveGrRect {
+    return new PadPrimitiveGrRect().readChildren(primitiveSexprs)
+  }
+}
 SxClass.register(PadPrimitiveGrRect)
+
+/**
+ * The box KiCad fits the pad number into. KiCad reads it like a `gr_rect` but
+ * marks it as a proxy item: it is not part of the pad's shape, so it is kept
+ * apart from `PadPrimitiveGrRect`.
+ */
+export class PadPrimitiveGrBbox extends PadPrimitiveRectShape {
+  static override token = "gr_bbox"
+  static override parentToken = "primitives"
+  override token = "gr_bbox"
+
+  static override fromSexprPrimitives(
+    primitiveSexprs: PrimitiveSExpr[],
+  ): PadPrimitiveGrBbox {
+    return new PadPrimitiveGrBbox().readChildren(primitiveSexprs)
+  }
+}
+SxClass.register(PadPrimitiveGrBbox)
