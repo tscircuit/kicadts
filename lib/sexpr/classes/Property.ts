@@ -11,6 +11,7 @@ import { PropertyShowName } from "./PropertyShowName"
 import { PropertyUnlocked } from "./PropertyUnlocked"
 import { SymbolPropertyId } from "./Symbol"
 import type { TextEffects } from "./TextEffects"
+import { Tstamp } from "./Tstamp"
 import { Uuid } from "./Uuid"
 import { Xy } from "./Xy"
 
@@ -19,6 +20,7 @@ const SUPPORTED_SINGLE_CHILDREN = new Set([
   "xy",
   "layer",
   "uuid",
+  "tstamp",
   "effects",
   "unlocked",
   "show_name",
@@ -56,6 +58,7 @@ export interface PropertyConstructorParams {
   position?: AtInput | Xy
   layer?: Layer | Array<string | number> | string
   uuid?: string | Uuid
+  tstamp?: string | Tstamp
   effects?: TextEffects
   unlocked?: boolean | PropertyUnlocked
   showName?: boolean | PropertyShowName
@@ -74,6 +77,7 @@ export class Property extends SxClass {
   private _sxXy?: Xy
   private _sxLayer?: Layer
   private _sxUuid?: Uuid
+  private _sxTstamp?: Tstamp
   private _sxEffects?: TextEffects
   private _sxUnlocked?: PropertyUnlocked
   private _sxShowName?: PropertyShowName
@@ -107,6 +111,9 @@ export class Property extends SxClass {
       }
       if (params.uuid !== undefined) {
         this.uuid = params.uuid
+      }
+      if (params.tstamp !== undefined) {
+        this.tstamp = params.tstamp
       }
       if (params.effects !== undefined) {
         this.effects = params.effects
@@ -145,7 +152,7 @@ export class Property extends SxClass {
       throw new Error("property requires key and value arguments")
     }
 
-    const [rawKey, rawValue, ...rest] = primitiveSexprs
+    const [rawKey, rawValue, ...children] = primitiveSexprs
 
     const key = primitiveToString(rawKey)
     const value = primitiveToString(rawValue)
@@ -155,6 +162,10 @@ export class Property extends SxClass {
     if (value === undefined) {
       throw new Error("property value must be a printable value")
     }
+
+    // KiCad 7 writes a bare `hide` flag instead of `(hide yes)`
+    const hasBareHide = children.includes("hide")
+    const rest = children.filter((primitive) => primitive !== "hide")
 
     for (const primitive of rest) {
       if (!Array.isArray(primitive)) {
@@ -201,6 +212,7 @@ export class Property extends SxClass {
     property._sxXy = xy
     property._sxLayer = propertyMap.layer as Layer | undefined
     property._sxUuid = propertyMap.uuid as Uuid | undefined
+    property._sxTstamp = propertyMap.tstamp as Tstamp | undefined
     property._sxEffects = propertyMap.effects as TextEffects | undefined
     property._sxUnlocked = propertyMap.unlocked as PropertyUnlocked | undefined
     property._sxShowName = propertyMap.show_name as PropertyShowName | undefined
@@ -208,6 +220,9 @@ export class Property extends SxClass {
       | PropertyDoNotAutoplace
       | undefined
     property._sxHide = propertyMap.hide as PropertyHide | undefined
+    if (hasBareHide && !property._sxHide) {
+      property._sxHide = new PropertyHide(true)
+    }
     property._sxId = propertyMap.id as SymbolPropertyId | undefined
 
     return property
@@ -286,6 +301,18 @@ export class Property extends SxClass {
     this._sxUuid = value instanceof Uuid ? value : new Uuid(value)
   }
 
+  get tstamp(): Tstamp | undefined {
+    return this._sxTstamp
+  }
+
+  set tstamp(value: Tstamp | string | undefined) {
+    if (value === undefined) {
+      this._sxTstamp = undefined
+      return
+    }
+    this._sxTstamp = value instanceof Tstamp ? value : new Tstamp(value)
+  }
+
   get effects(): TextEffects | undefined {
     return this._sxEffects
   }
@@ -341,6 +368,7 @@ export class Property extends SxClass {
     if (this._sxLayer) children.push(this._sxLayer)
     if (this._sxHide) children.push(this._sxHide)
     if (this._sxUuid) children.push(this._sxUuid)
+    if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxEffects) children.push(this._sxEffects)
     return children
   }
