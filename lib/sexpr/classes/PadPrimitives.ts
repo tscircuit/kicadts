@@ -6,12 +6,17 @@ import { Width } from "./Width"
 import { PadPrimitiveGrLine } from "./PadPrimitiveGrLine"
 import { PadPrimitiveGrArc } from "./PadPrimitiveGrArc"
 import { PadPrimitiveGrCircle } from "./PadPrimitiveGrCircle"
+import { PadPrimitiveGrBbox, PadPrimitiveGrRect } from "./PadPrimitiveGrRect"
+import { PadPrimitiveGrVector } from "./PadPrimitiveGrVector"
 
 type PadPrimitiveGraphic =
   | PadPrimitiveGrPoly
   | PadPrimitiveGrLine
   | PadPrimitiveGrArc
   | PadPrimitiveGrCircle
+  | PadPrimitiveGrRect
+  | PadPrimitiveGrBbox
+  | PadPrimitiveGrVector
 
 export class PadPrimitives extends SxClass {
   static override token = "primitives"
@@ -76,6 +81,21 @@ export class PadPrimitives extends SxClass {
       }
 
       if (parsed instanceof PadPrimitiveGrCircle) {
+        primitives._graphics.push(parsed)
+        continue
+      }
+
+      if (parsed instanceof PadPrimitiveGrRect) {
+        primitives._graphics.push(parsed)
+        continue
+      }
+
+      if (parsed instanceof PadPrimitiveGrBbox) {
+        primitives._graphics.push(parsed)
+        continue
+      }
+
+      if (parsed instanceof PadPrimitiveGrVector) {
         primitives._graphics.push(parsed)
         continue
       }
