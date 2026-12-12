@@ -33,6 +33,7 @@ import { Tstamp } from "./Tstamp"
 import { Width } from "./Width"
 import { PadTeardrops } from "./PadTeardrops"
 import { PadRectDelta } from "./PadRectDelta"
+import { Padstack } from "./Padstack"
 
 const SINGLE_TOKENS = new Set([
   "at",
@@ -65,6 +66,7 @@ const SINGLE_TOKENS = new Set([
   "remove_unused_layers",
   "keep_end_layers",
   "teardrops",
+  "padstack",
 ])
 
 const MULTI_TOKENS = new Set(["property"])
@@ -117,6 +119,7 @@ export interface FootprintPadConstructorParams {
   options?: PadOptions
   primitives?: PadPrimitives
   teardrops?: PadTeardrops
+  padstack?: Padstack
 }
 
 export class FootprintPad extends SxClass {
@@ -159,6 +162,7 @@ export class FootprintPad extends SxClass {
   private _sxOptions?: PadOptions
   private _sxPrimitives?: PadPrimitives
   private _sxTeardrops?: PadTeardrops
+  private _sxPadstack?: Padstack
 
   constructor(
     params?: FootprintPadConstructorParams | string,
@@ -218,6 +222,7 @@ export class FootprintPad extends SxClass {
     if (p.options !== undefined) this.options = p.options
     if (p.primitives !== undefined) this.primitives = p.primitives
     if (p.teardrops !== undefined) this.teardrops = p.teardrops
+    if (p.padstack !== undefined) this.padstack = p.padstack
   }
 
   static override fromSexprPrimitives(
@@ -374,6 +379,7 @@ export class FootprintPad extends SxClass {
       pad._sxKeepEndLayers
     pad._sxTeardrops =
       (arrayPropertyMap.teardrops?.[0] as PadTeardrops | undefined) ?? undefined
+    pad.padstack = propertyMap.padstack as Padstack | undefined
 
     return pad
   }
@@ -743,6 +749,15 @@ export class FootprintPad extends SxClass {
     this._sxTeardrops = value
   }
 
+  get padstack(): Padstack | undefined {
+    return this._sxPadstack
+  }
+
+  set padstack(stack: Padstack | undefined) {
+    stack?.validateFor("pad")
+    this._sxPadstack = stack
+  }
+
   get zoneLayerConnections(): PadZoneLayerConnections | undefined {
     return this._sxZoneLayerConnections
   }
@@ -786,6 +801,12 @@ export class FootprintPad extends SxClass {
     if (this._sxTeardrops) children.push(this._sxTeardrops)
     if (this._sxOptions) children.push(this._sxOptions)
     if (this._sxPrimitives) children.push(this._sxPrimitives)
+    // KiCad applies the base anchor and primitives as it reads them.
+    // Per-layer overrides must come last.
+    if (this._sxPadstack) {
+      this._sxPadstack.validateFor("pad")
+      children.push(this._sxPadstack)
+    }
     return children
   }
 

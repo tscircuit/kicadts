@@ -14,6 +14,7 @@ import { Filling } from "./Setup/Filling"
 import { Plugging } from "./Setup/Plugging"
 import { ViaZoneLayerConnections } from "./ViaZoneLayerConnections"
 import { ViaTenting } from "./ViaTenting"
+import { Padstack } from "./Padstack"
 
 const BARE_FLAGS = new Set([
   "locked",
@@ -44,6 +45,7 @@ export interface ViaConstructorParams {
   filling?: string | Filling
   zoneLayerConnections?: ViaZoneLayerConnectionsInput
   tenting?: ViaTenting | string[]
+  padstack?: Padstack
 }
 
 export class Via extends SxClass {
@@ -69,6 +71,7 @@ export class Via extends SxClass {
   private _sxFilling?: Filling
   private _sxZoneLayerConnections?: ViaZoneLayerConnections
   private _sxTenting?: ViaTenting
+  private _sxPadstack?: Padstack
 
   constructor(params: ViaConstructorParams = {}) {
     super()
@@ -94,6 +97,7 @@ export class Via extends SxClass {
     if (params.zoneLayerConnections !== undefined)
       this.zoneLayerConnections = params.zoneLayerConnections
     if (params.tenting !== undefined) this.tenting = params.tenting
+    if (params.padstack !== undefined) this.padstack = params.padstack
   }
 
   static override fromSexprPrimitives(primitiveSexprs: PrimitiveSExpr[]): Via {
@@ -118,7 +122,17 @@ export class Via extends SxClass {
         )
       }
 
-      via.consumeNode(token, rest as PrimitiveSExpr[])
+      if (token === "padstack") {
+        if (via._sxPadstack) throw new Error("Duplicate via padstack")
+        const stack = SxClass.parsePrimitiveSexpr(primitive, {
+          parentToken: this.token,
+        })
+        if (!(stack instanceof Padstack))
+          throw new Error("Invalid via padstack")
+        via.padstack = stack
+      } else {
+        via.consumeNode(token, rest as PrimitiveSExpr[])
+      }
     }
 
     return via
@@ -479,6 +493,15 @@ export class Via extends SxClass {
       value instanceof ViaTenting ? value : new ViaTenting(value)
   }
 
+  get padstack(): Padstack | undefined {
+    return this._sxPadstack
+  }
+
+  set padstack(stack: Padstack | undefined) {
+    stack?.validateFor("via")
+    this._sxPadstack = stack
+  }
+
   override getChildren(): SxClass[] {
     const children: SxClass[] = []
     if (this._sxAt) children.push(this._sxAt)
@@ -494,6 +517,10 @@ export class Via extends SxClass {
     if (this._sxUuid) children.push(this._sxUuid)
     if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxTeardrops) children.push(this._sxTeardrops)
+    if (this._sxPadstack) {
+      this._sxPadstack.validateFor("via")
+      children.push(this._sxPadstack)
+    }
     return children
   }
 
@@ -524,6 +551,10 @@ export class Via extends SxClass {
     if (this._sxTstamp) lines.push(this._sxTstamp.getStringIndented())
     if (this._sxTeardrops) {
       lines.push(this._sxTeardrops.getStringIndented())
+    }
+    if (this._sxPadstack) {
+      this._sxPadstack.validateFor("via")
+      lines.push(this._sxPadstack.getStringIndented())
     }
 
     lines.push(")")
