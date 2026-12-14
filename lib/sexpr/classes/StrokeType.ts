@@ -2,12 +2,7 @@ import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 
 export type StrokeTypeString =
-  | "dash"
-  | "dash_dot"
-  | "dash_dot_dot"
-  | "dot"
-  | "default"
-  | "solid"
+  "dash" | "dash_dot" | "dash_dot_dot" | "dot" | "default" | "solid"
 
 export class StrokeType extends SxClass {
   static override token = "type"
