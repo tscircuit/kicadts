@@ -7,11 +7,7 @@ interface ExpectEqualPrimitiveSExprOptions {
 }
 
 type CanonicalPrimitiveSExpr =
-  | string
-  | number
-  | boolean
-  | null
-  | CanonicalPrimitiveSExpr[]
+  string | number | boolean | null | CanonicalPrimitiveSExpr[]
 
 const ORDERED_TAGS = new Set(["xy"])
 const LEGACY_BOOLEAN_CHILD_TOKENS = new Set(["bold", "italic", "hide"])

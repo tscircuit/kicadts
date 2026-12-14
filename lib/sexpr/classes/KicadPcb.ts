@@ -25,6 +25,7 @@ import { Setup } from "./Setup/Setup"
 import { TitleBlock } from "./TitleBlock"
 import { Via } from "./Via"
 import { Zone } from "./Zone"
+import { PcbConstraint } from "./PcbConstraint"
 
 export interface KicadPcbConstructorParams {
   version?: number
@@ -50,6 +51,7 @@ export interface KicadPcbConstructorParams {
   graphicRects?: GrRect[]
   vias?: Via[]
   zones?: Zone[]
+  constraints?: PcbConstraint[]
   embeddedFonts?: EmbeddedFonts
   embeddedFiles?: EmbeddedFiles
   otherChildren?: SxClass[]
@@ -82,6 +84,7 @@ export class KicadPcb extends SxClass {
   private _grRects: GrRect[] = []
   private _vias: Via[] = []
   private _zones: Zone[] = []
+  private _constraints: PcbConstraint[] = []
   private _sxEmbeddedFonts?: EmbeddedFonts
   private _sxEmbeddedFiles?: EmbeddedFiles
   private _otherChildren: SxClass[] = []
@@ -118,6 +121,7 @@ export class KicadPcb extends SxClass {
       this.graphicRects = params.graphicRects
     if (params.vias !== undefined) this.vias = params.vias
     if (params.zones !== undefined) this.zones = params.zones
+    if (params.constraints !== undefined) this.constraints = params.constraints
     if (params.embeddedFonts !== undefined)
       this.embeddedFonts = params.embeddedFonts
     if (params.embeddedFiles !== undefined)
@@ -245,6 +249,10 @@ export class KicadPcb extends SxClass {
     }
     if (child instanceof Zone) {
       this._zones.push(child)
+      return
+    }
+    if (child instanceof PcbConstraint) {
+      this._constraints.push(child)
       return
     }
     if (child instanceof EmbeddedFonts) {
@@ -445,6 +453,14 @@ export class KicadPcb extends SxClass {
     this._zones = [...value]
   }
 
+  get constraints(): PcbConstraint[] {
+    return [...this._constraints]
+  }
+
+  set constraints(value: PcbConstraint[]) {
+    this._constraints = [...value]
+  }
+
   get embeddedFonts(): EmbeddedFonts | undefined {
     return this._sxEmbeddedFonts
   }
@@ -494,6 +510,7 @@ export class KicadPcb extends SxClass {
     children.push(...this._grRects)
     children.push(...this._vias)
     children.push(...this._zones)
+    children.push(...this._constraints)
     if (this._sxEmbeddedFonts) children.push(this._sxEmbeddedFonts)
     if (this._sxEmbeddedFiles) children.push(this._sxEmbeddedFiles)
     children.push(...this._otherChildren)

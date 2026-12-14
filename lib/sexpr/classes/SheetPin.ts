@@ -8,11 +8,7 @@ import { TextEffects } from "./TextEffects"
 import { Uuid } from "./Uuid"
 
 export type SheetPinElectricalType =
-  | "input"
-  | "output"
-  | "bidirectional"
-  | "tri_state"
-  | "passive"
+  "input" | "output" | "bidirectional" | "tri_state" | "passive"
 
 const electricalTypes = new Set<SheetPinElectricalType>([
   "input",
