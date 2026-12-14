@@ -12,6 +12,8 @@ import { Paper } from "./Paper"
 import { Property } from "./Property"
 import { Label } from "./Label"
 import { GlobalLabel } from "./GlobalLabel"
+import { NetclassFlag } from "./NetclassFlag"
+import { RuleArea } from "./RuleArea"
 import { SchematicSymbol } from "./Symbol"
 import { SchematicText } from "./SchematicText"
 import { Sheet } from "./Sheet"
@@ -50,6 +52,8 @@ const MULTI_CHILD_TOKENS = new Set([
   "text",
   "label",
   "global_label",
+  "netclass_flag",
+  "rule_area",
   "junction",
   "bus_entry",
   "bus",
@@ -87,6 +91,8 @@ export interface KicadSchConstructorParams {
   texts?: SchematicText[]
   labels?: Label[]
   globalLabels?: GlobalLabel[]
+  netclassFlags?: NetclassFlag[]
+  ruleAreas?: RuleArea[]
   busEntries?: BusEntry[]
   buses?: Bus[]
   wires?: Wire[]
@@ -121,6 +127,8 @@ export class KicadSch extends SxClass {
   private _texts: SchematicText[] = []
   private _labels: Label[] = []
   private _globalLabels: GlobalLabel[] = []
+  private _netclassFlags: NetclassFlag[] = []
+  private _ruleAreas: RuleArea[] = []
   private _busEntries: BusEntry[] = []
   private _buses: Bus[] = []
   private _wires: Wire[] = []
@@ -211,6 +219,14 @@ export class KicadSch extends SxClass {
 
     if (params.globalLabels !== undefined) {
       this.globalLabels = params.globalLabels
+    }
+
+    if (params.netclassFlags !== undefined) {
+      this.netclassFlags = params.netclassFlags
+    }
+
+    if (params.ruleAreas !== undefined) {
+      this.ruleAreas = params.ruleAreas
     }
 
     if (params.busEntries !== undefined) {
@@ -318,6 +334,8 @@ export class KicadSch extends SxClass {
       texts: (arrayPropertyMap.text as SchematicText[]) ?? [],
       labels: (arrayPropertyMap.label as Label[]) ?? [],
       globalLabels: (arrayPropertyMap.global_label as GlobalLabel[]) ?? [],
+      netclassFlags: (arrayPropertyMap.netclass_flag as NetclassFlag[]) ?? [],
+      ruleAreas: (arrayPropertyMap.rule_area as RuleArea[]) ?? [],
       junctions: (arrayPropertyMap.junction as Junction[]) ?? [],
       busEntries: (arrayPropertyMap.bus_entry as BusEntry[]) ?? [],
       buses: (arrayPropertyMap.bus as Bus[]) ?? [],
@@ -486,6 +504,22 @@ export class KicadSch extends SxClass {
     this._globalLabels = [...value]
   }
 
+  get netclassFlags(): NetclassFlag[] {
+    return [...this._netclassFlags]
+  }
+
+  set netclassFlags(value: NetclassFlag[]) {
+    this._netclassFlags = [...value]
+  }
+
+  get ruleAreas(): RuleArea[] {
+    return [...this._ruleAreas]
+  }
+
+  set ruleAreas(value: RuleArea[]) {
+    this._ruleAreas = [...value]
+  }
+
   get junctions(): Junction[] {
     return [...this._junctions]
   }
@@ -586,6 +620,8 @@ export class KicadSch extends SxClass {
     children.push(...this._texts)
     children.push(...this._labels)
     children.push(...this._globalLabels)
+    children.push(...this._netclassFlags)
+    children.push(...this._ruleAreas)
     children.push(...this._junctions)
     children.push(...this._busEntries)
     children.push(...this._buses)

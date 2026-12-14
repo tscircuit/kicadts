@@ -1,7 +1,7 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 
-export const parseTableProperties = (
+export const parseChildProperties = (
   primitives: PrimitiveSExpr[],
   parentToken: string,
   supportedTokens: string[],

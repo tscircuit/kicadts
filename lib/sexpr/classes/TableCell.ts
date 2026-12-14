@@ -1,6 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { parseTableProperties } from "../utils/parseTableProperties"
+import { parseChildProperties } from "../utils/parseChildProperties"
 import { quoteSExprString } from "../utils/quoteSExprString"
 import { toStringValue } from "../utils/toStringValue"
 import { At, type AtInput } from "./At"
@@ -64,7 +64,7 @@ export class TableCell extends SxClass {
   static override fromSexprPrimitives(primitives: PrimitiveSExpr[]): TableCell {
     const text = toStringValue(primitives[0])
     if (text === undefined) throw new Error("table_cell expects a string value")
-    const { propertyMap } = parseTableProperties(
+    const { propertyMap } = parseChildProperties(
       primitives.slice(1),
       this.token,
       [

@@ -18,11 +18,7 @@ const SUPPORTED_TOKENS = new Set([
 ])
 
 export type GlobalLabelShape =
-  | "input"
-  | "output"
-  | "bidirectional"
-  | "tri_state"
-  | "passive"
+  "input" | "output" | "bidirectional" | "tri_state" | "passive"
 
 export interface GlobalLabelConstructorParams {
   value?: string
