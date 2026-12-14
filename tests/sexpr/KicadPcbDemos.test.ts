@@ -72,3 +72,30 @@ test.skip("pic_programmer.kicad_pcb round-trip", async () => {
     expectEqualPrimitiveSExpr(roundTripPrimitive, originalPrimitive, { path })
   }
 })
+
+test("constraint demo preserves all members in order through two write cycles", async () => {
+  const path = "kicad-demos/demos/constraints/constraints.kicad_pcb"
+  const original = await Bun.file(path).text()
+  const constraints = (source: string) => {
+    const [root] = parseToPrimitiveSExpr(source)
+    if (!Array.isArray(root)) throw new Error("expected a board")
+    return root.filter(
+      (child) => Array.isArray(child) && child[0] === "constraint",
+    )
+  }
+  const expected = constraints(original)
+  expect(expected.length).toBeGreaterThan(0)
+  let source = original
+  for (let i = 0; i < 2; i++) {
+    const [pcb] = SxClass.parse(source)
+    if (!(pcb instanceof KicadPcb)) throw new Error("expected a KicadPcb")
+    expect(pcb.constraints).toHaveLength(expected.length)
+    source = pcb.getString()
+    expect(constraints(source)).toEqual(expected)
+  }
+  expectEqualPrimitiveSExpr(
+    parseToPrimitiveSExpr(source).map(normalizePrimitive),
+    parseToPrimitiveSExpr(original).map(normalizePrimitive),
+    { path },
+  )
+})

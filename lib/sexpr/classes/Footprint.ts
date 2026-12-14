@@ -49,6 +49,7 @@ import { FootprintTransform } from "./FootprintTransform"
 import { FootprintPoint } from "./FootprintPoint"
 import { FootprintUnits } from "./FootprintUnits"
 import { Zone } from "./Zone"
+import { PcbConstraint } from "./PcbConstraint"
 
 const SINGLE_TOKENS = new Set([
   "version",
@@ -101,6 +102,7 @@ const MULTI_TOKENS = new Set([
   "pad",
   "model",
   "zone",
+  "constraint",
   "group",
 ])
 
@@ -155,6 +157,7 @@ export interface FootprintConstructorParams {
   pads?: FootprintPad[]
   models?: FootprintModel[]
   zones?: Zone[]
+  constraints?: PcbConstraint[]
   groups?: Group[]
 }
 
@@ -211,6 +214,7 @@ export class Footprint extends SxClass {
   private _fpPads: FootprintPad[] = []
   private _models: FootprintModel[] = []
   private _zones: Zone[] = []
+  private _constraints: PcbConstraint[] = []
   private _groups: Group[] = []
 
   constructor(params: FootprintConstructorParams = {}) {
@@ -275,6 +279,7 @@ export class Footprint extends SxClass {
     if (params.pads !== undefined) this.fpPads = params.pads
     if (params.models !== undefined) this.models = params.models
     if (params.zones !== undefined) this.zones = params.zones
+    if (params.constraints !== undefined) this.constraints = params.constraints
     if (params.groups !== undefined) this.groups = params.groups
   }
 
@@ -438,6 +443,8 @@ export class Footprint extends SxClass {
     footprint._fpPads = (arrayPropertyMap.pad as FootprintPad[]) ?? []
     footprint._models = (arrayPropertyMap.model as FootprintModel[]) ?? []
     footprint._zones = (arrayPropertyMap.zone as Zone[]) ?? []
+    footprint._constraints =
+      (arrayPropertyMap.constraint as PcbConstraint[]) ?? []
     footprint._groups = (arrayPropertyMap.group as Group[]) ?? []
 
     for (const flag of pendingFlags) {
@@ -1044,6 +1051,14 @@ export class Footprint extends SxClass {
     this._zones = [...value]
   }
 
+  get constraints(): PcbConstraint[] {
+    return [...this._constraints]
+  }
+
+  set constraints(value: PcbConstraint[]) {
+    this._constraints = [...value]
+  }
+
   get groups(): Group[] {
     return [...this._groups]
   }
@@ -1102,6 +1117,7 @@ export class Footprint extends SxClass {
     children.push(...this._fpPads)
     children.push(...this._models)
     children.push(...this._zones)
+    children.push(...this._constraints)
     children.push(...this._groups)
     return children
   }
