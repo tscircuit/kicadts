@@ -1,6 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { parseTableProperties } from "../utils/parseTableProperties"
+import { parseChildProperties } from "../utils/parseChildProperties"
 import { Stroke } from "./Stroke"
 import { TableBorderExternal } from "./TableBorderExternal"
 import { TableBorderHeader } from "./TableBorderHeader"
@@ -29,7 +29,7 @@ export class TableBorder extends SxClass {
   static override fromSexprPrimitives(
     primitives: PrimitiveSExpr[],
   ): TableBorder {
-    const { propertyMap } = parseTableProperties(primitives, this.token, [
+    const { propertyMap } = parseChildProperties(primitives, this.token, [
       "external",
       "header",
       "stroke",

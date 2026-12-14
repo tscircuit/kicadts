@@ -1,6 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { parseTableProperties } from "../utils/parseTableProperties"
+import { parseChildProperties } from "../utils/parseChildProperties"
 import { TableBorder } from "./TableBorder"
 import { TableCell } from "./TableCell"
 import { TableCells } from "./TableCells"
@@ -50,7 +50,7 @@ export class SchematicTable extends SxClass {
   static override fromSexprPrimitives(
     primitives: PrimitiveSExpr[],
   ): SchematicTable {
-    const { propertyMap } = parseTableProperties(primitives, this.token, [
+    const { propertyMap } = parseChildProperties(primitives, this.token, [
       "column_count",
       "border",
       "separators",

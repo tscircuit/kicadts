@@ -1,6 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { parseTableProperties } from "../utils/parseTableProperties"
+import { parseChildProperties } from "../utils/parseChildProperties"
 import { TableCell } from "./TableCell"
 
 export class TableCells extends SxClass {
@@ -16,7 +16,7 @@ export class TableCells extends SxClass {
   static override fromSexprPrimitives(
     primitives: PrimitiveSExpr[],
   ): TableCells {
-    const { arrayPropertyMap } = parseTableProperties(
+    const { arrayPropertyMap } = parseChildProperties(
       primitives,
       this.token,
       ["table_cell"],

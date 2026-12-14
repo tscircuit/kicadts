@@ -1,6 +1,6 @@
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { parseTableProperties } from "../utils/parseTableProperties"
+import { parseChildProperties } from "../utils/parseChildProperties"
 import { Stroke } from "./Stroke"
 import { TableSeparatorsRows } from "./TableSeparatorsRows"
 import { TableSeparatorsColumns } from "./TableSeparatorsColumns"
@@ -29,7 +29,7 @@ export class TableSeparators extends SxClass {
   static override fromSexprPrimitives(
     primitives: PrimitiveSExpr[],
   ): TableSeparators {
-    const { propertyMap } = parseTableProperties(primitives, this.token, [
+    const { propertyMap } = parseChildProperties(primitives, this.token, [
       "rows",
       "cols",
       "stroke",
