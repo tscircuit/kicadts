@@ -12,10 +12,7 @@ type NumericTeardropProperty =
   | "curvePoints"
 
 type BooleanTeardropProperty =
-  | "curvedEdges"
-  | "enabled"
-  | "allowTwoSegments"
-  | "preferZoneConnections"
+  "curvedEdges" | "enabled" | "allowTwoSegments" | "preferZoneConnections"
 
 const NUMERIC_TOKENS = new Map<string, NumericTeardropProperty>([
   ["best_length_ratio", "bestLengthRatio"],
