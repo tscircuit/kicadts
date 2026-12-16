@@ -1,3 +1,5 @@
+import { registerNumericProperties } from "./registerNumericProperties"
+import type { SxPrimitiveNumber } from "../base-classes/SxPrimitiveNumber"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { parseYesNo } from "../utils/parseYesNo"
@@ -8,7 +10,9 @@ import { ZoneFillSmoothing } from "./ZoneFillSmoothing"
 import { ZoneFillThermalBridgeWidth } from "./ZoneFillThermalBridgeWidth"
 import { ZoneFillThermalGap } from "./ZoneFillThermalGap"
 
+registerNumericProperties("fill", ["arc_segments"])
 const SINGLE_TOKENS = new Set([
+  "arc_segments",
   "thermal_gap",
   "thermal_bridge_width",
   "smoothing",
@@ -22,6 +26,7 @@ export class ZoneFill extends SxClass {
   static override parentToken = "zone"
   override token = "fill"
 
+  arcSegments?: SxPrimitiveNumber
   private _filled?: boolean
   private _sxThermalGap?: ZoneFillThermalGap
   private _sxThermalBridgeWidth?: ZoneFillThermalBridgeWidth
@@ -86,6 +91,7 @@ export class ZoneFill extends SxClass {
       }
     }
 
+    fill.arcSegments = propertyMap.arc_segments as SxPrimitiveNumber | undefined
     fill._sxThermalGap = propertyMap.thermal_gap as
       | ZoneFillThermalGap
       | undefined
@@ -195,6 +201,7 @@ export class ZoneFill extends SxClass {
 
   override getChildren(): SxClass[] {
     const children: SxClass[] = []
+    if (this.arcSegments) children.push(this.arcSegments)
     if (this._sxThermalGap) children.push(this._sxThermalGap)
     if (this._sxThermalBridgeWidth) children.push(this._sxThermalBridgeWidth)
     if (this._sxSmoothing) children.push(this._sxSmoothing)

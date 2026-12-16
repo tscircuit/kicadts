@@ -1,3 +1,6 @@
+import "./LegacyHost"
+import "./LegacyNetClass"
+import "./LegacyPage"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { EmbeddedFonts } from "./EmbeddedFonts"

@@ -59,6 +59,12 @@ export class FootprintModel extends SxClass {
         )
       }
       const [token, ...args] = primitive
+      if (token === "at") {
+        // Legacy model translations use inches. Offsets use millimetres.
+        const { x, y, z } = parseVectorArgs(args, "at")
+        model._offset = { x: x * 25.4, y: y * 25.4, z: z * 25.4 }
+        continue
+      }
       if (token === "offset") {
         model._offset = parseVectorArgs(args, "offset")
         continue
