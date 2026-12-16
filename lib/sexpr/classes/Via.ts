@@ -1,3 +1,4 @@
+import { LegacyTrackStatus } from "./LegacyTrackStatus"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { At, type AtInput } from "./At"
@@ -50,6 +51,7 @@ export class Via extends SxClass {
   static override token = "via"
   token = "via"
 
+  status?: LegacyTrackStatus
   private _type?: string
   private _locked = false
   private _free = false
@@ -118,6 +120,11 @@ export class Via extends SxClass {
         )
       }
 
+      if (token === "status") {
+        if (via.status) throw Error("via does not support repeated status")
+        via.status = LegacyTrackStatus.fromSexprPrimitives(rest)
+        continue
+      }
       via.consumeNode(token, rest as PrimitiveSExpr[])
     }
 
@@ -492,6 +499,7 @@ export class Via extends SxClass {
     if (this._sxFilling) children.push(this._sxFilling)
     if (this._sxNet) children.push(this._sxNet)
     if (this._sxUuid) children.push(this._sxUuid)
+    if (this.status) children.push(this.status)
     if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxTeardrops) children.push(this._sxTeardrops)
     return children
@@ -521,6 +529,7 @@ export class Via extends SxClass {
     if (this._sxFilling) lines.push(this._sxFilling.getStringIndented())
     if (this._sxNet) lines.push(this._sxNet.getStringIndented())
     if (this._sxUuid) lines.push(this._sxUuid.getStringIndented())
+    if (this.status) lines.push(this.status.getStringIndented())
     if (this._sxTstamp) lines.push(this._sxTstamp.getStringIndented())
     if (this._sxTeardrops) {
       lines.push(this._sxTeardrops.getStringIndented())

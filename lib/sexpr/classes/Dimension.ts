@@ -1,3 +1,4 @@
+import { featureNames } from "./LegacyDimensionFeature"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import "./DimensionFormat"
@@ -40,6 +41,8 @@ export class Dimension extends SxClass {
   static override parentToken = "kicad_pcb"
   token = "dimension"
 
+  legacyValue?: number
+  private legacyFeatures: SxClass[] = []
   private _sxLocked?: DimensionLocked
   private _sxType?: DimensionType
   private _sxLayer?: Layer
@@ -57,12 +60,20 @@ export class Dimension extends SxClass {
     primitiveSexprs: PrimitiveSExpr[],
   ): Dimension {
     const dimension = new Dimension()
+    if (typeof primitiveSexprs[0] === "number") {
+      dimension.legacyValue = primitiveSexprs[0]
+      primitiveSexprs = primitiveSexprs.slice(1)
+    }
+    const legacyTokens = ["width", ...featureNames]
 
     const { propertyMap, arrayPropertyMap } =
       SxClass.parsePrimitivesToClassProperties(primitiveSexprs, this.token)
 
     for (const token of Object.keys(arrayPropertyMap)) {
-      if (!SUPPORTED_TOKENS.has(token)) {
+      if (
+        !SUPPORTED_TOKENS.has(token) &&
+        !(dimension.legacyValue !== undefined && legacyTokens.includes(token))
+      ) {
         throw new Error(`dimension does not support child token "${token}"`)
       }
       if (arrayPropertyMap[token]!.length > 1) {
@@ -97,6 +108,19 @@ export class Dimension extends SxClass {
     dimension._sxStyle = propertyMap.style as DimensionStyle | undefined
     dimension._sxGrText = propertyMap.gr_text as GrText | undefined
 
+    if (dimension.legacyValue !== undefined) {
+      if (
+        !dimension._sxLayer ||
+        !propertyMap.width ||
+        !propertyMap.feature1 ||
+        !propertyMap.feature2
+      )
+        throw Error("legacy dimension requires layer, width and two features")
+      dimension.legacyFeatures = legacyTokens.flatMap(
+        (name) => arrayPropertyMap[name] ?? [],
+      )
+      return dimension
+    }
     if (!dimension._sxType) {
       throw new Error("dimension requires a type child token")
     }
@@ -116,6 +140,13 @@ export class Dimension extends SxClass {
     return dimension
   }
 
+  override getString() {
+    const text = super.getString()
+    return this.legacyValue === undefined
+      ? text
+      : text.replace("(dimension", `(dimension ${this.legacyValue}`)
+  }
+
   override getChildren(): SxClass[] {
     const children: SxClass[] = []
     if (this._sxLocked) children.push(this._sxLocked)
@@ -130,7 +161,7 @@ export class Dimension extends SxClass {
     if (this._sxFormat) children.push(this._sxFormat)
     if (this._sxStyle) children.push(this._sxStyle)
     if (this._sxGrText) children.push(this._sxGrText)
-    return children
+    return [...children, ...this.legacyFeatures]
   }
 
   get tstamp(): Tstamp | undefined {

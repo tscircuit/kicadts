@@ -2,14 +2,18 @@ import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { PcbGeneralThickness } from "./PcbGeneralThickness"
 import { PcbGeneralLegacyTeardrops } from "./PcbGeneralLegacyTeardrops"
+import { registerNumericProperties } from "./registerNumericProperties"
 
-const SINGLE_TOKENS = new Set(["thickness", "legacy_teardrops"])
+const counters = ["drawings", "tracks", "zones", "modules", "nets"]
+registerNumericProperties("general", counters)
+const SINGLE_TOKENS = new Set(["thickness", "legacy_teardrops", ...counters])
 
 export class PcbGeneral extends SxClass {
   static override token = "general"
   static override parentToken = "kicad_pcb"
   token = "general"
 
+  counters: SxClass[] = []
   private _sxThickness?: PcbGeneralThickness
   private _sxLegacyTeardrops?: PcbGeneralLegacyTeardrops
 
@@ -48,6 +52,7 @@ export class PcbGeneral extends SxClass {
         | undefined) ??
       (propertyMap.legacy_teardrops as PcbGeneralLegacyTeardrops | undefined)
 
+    general.counters = counters.flatMap((name) => arrayPropertyMap[name] ?? [])
     return general
   }
 
@@ -76,7 +81,7 @@ export class PcbGeneral extends SxClass {
     const children: SxClass[] = []
     if (this._sxThickness) children.push(this._sxThickness)
     if (this._sxLegacyTeardrops) children.push(this._sxLegacyTeardrops)
-    return children
+    return [...children, ...this.counters]
   }
 }
 SxClass.register(PcbGeneral)

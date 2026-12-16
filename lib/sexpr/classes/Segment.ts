@@ -1,3 +1,4 @@
+import { LegacyTrackStatus } from "./LegacyTrackStatus"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { Layer } from "./Layer"
@@ -10,6 +11,7 @@ import { Uuid } from "./Uuid"
 import { Width } from "./Width"
 
 const SUPPORTED_SINGLE_TOKENS = new Set([
+  "status",
   "start",
   "end",
   "width",
@@ -35,6 +37,7 @@ export class Segment extends SxClass {
   static override token = "segment"
   override token = "segment"
 
+  status?: LegacyTrackStatus
   private _sxStart?: SegmentStart
   private _sxEnd?: SegmentEnd
   private _sxWidth?: Width
@@ -105,6 +108,7 @@ export class Segment extends SxClass {
       (arrayPropertyMap.locked?.[0] as SegmentLocked | undefined) ??
       (propertyMap.locked as SegmentLocked | undefined)
     segment._sxLocked = locked && locked.value ? locked : undefined
+    segment.status = propertyMap.status as LegacyTrackStatus | undefined
     segment._sxTstamp =
       (arrayPropertyMap.tstamp?.[0] as Tstamp | undefined) ??
       (propertyMap.tstamp as Tstamp | undefined)
@@ -232,6 +236,7 @@ export class Segment extends SxClass {
     if (this._sxLayer) children.push(this._sxLayer)
     if (this._sxNet) children.push(this._sxNet)
     if (this._sxLocked) children.push(this._sxLocked)
+    if (this.status) children.push(this.status)
     if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxUuid) children.push(this._sxUuid)
     return children
