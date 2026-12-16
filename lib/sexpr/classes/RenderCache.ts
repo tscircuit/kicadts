@@ -161,12 +161,25 @@ export class RenderCache extends SxClass {
 }
 SxClass.register(RenderCache)
 
-class RenderCachePolygon extends SxClass {
+export class RenderCachePolygon extends SxClass {
   static override token = "polygon"
   static override parentToken = "render_cache"
   override token = "polygon"
 
   private _contours: Pts[] = []
+
+  constructor(params: { pts?: Pts } = {}) {
+    super()
+    if (params.pts) this.pts = params.pts
+  }
+
+  get pts(): Pts | undefined {
+    return this._contours[0]
+  }
+
+  set pts(value: Pts | undefined) {
+    this._contours = value ? [value] : []
+  }
 
   static override fromSexprPrimitives(
     primitiveSexprs: PrimitiveSExpr[],

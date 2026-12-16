@@ -3,9 +3,7 @@ import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { toNumberValue } from "../utils/toNumberValue"
 
 export type PadSizeInput =
-  | PadSize
-  | [width: number, height: number]
-  | { width: number; height: number }
+  PadSize | [width: number, height: number] | { width: number; height: number }
 
 export class PadSize extends SxClass {
   static override token = "size"

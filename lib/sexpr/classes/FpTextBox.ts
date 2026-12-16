@@ -1,3 +1,6 @@
+import { FpTextBoxBorder } from "./FpTextBoxBorder"
+import { FpTextBoxKnockout } from "./FpTextBoxKnockout"
+import { TableCellMargins } from "./TableCellMargins"
 import { SxClass } from "../base-classes/SxClass"
 import { printSExpr, type PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { quoteSExprString } from "../utils/quoteSExprString"
@@ -22,6 +25,9 @@ const SUPPORTED_SINGLE_TOKENS = new Set([
   "end",
   "pts",
   "angle",
+  "border",
+  "knockout",
+  "margins",
   "layer",
   "uuid",
   "effects",
@@ -33,6 +39,9 @@ const SUPPORTED_MULTI_TOKENS = new Set<string>()
 
 export interface FpTextBoxConstructorParams {
   locked?: boolean
+  border?: boolean
+  knockout?: boolean
+  margins?: TableCellMargins
   text?: string
   start?: FpTextBoxStart | { x: number; y: number }
   end?: FpTextBoxEnd | { x: number; y: number }
@@ -50,6 +59,9 @@ export class FpTextBox extends SxClass {
   token = "fp_text_box"
 
   private _sxLocked?: FpTextBoxLocked
+  border?: boolean
+  knockout?: boolean
+  margins?: TableCellMargins
   private _text = ""
   private _sxStart?: FpTextBoxStart
   private _sxEnd?: FpTextBoxEnd
@@ -64,6 +76,9 @@ export class FpTextBox extends SxClass {
   constructor(params: FpTextBoxConstructorParams = {}) {
     super()
     if (params.locked !== undefined) this.locked = params.locked
+    this.border = params.border
+    this.knockout = params.knockout
+    this.margins = params.margins
     if (params.text !== undefined) this.text = params.text
     if (params.start !== undefined) this.start = params.start
     if (params.end !== undefined) this.end = params.end
@@ -79,7 +94,7 @@ export class FpTextBox extends SxClass {
   static override fromSexprPrimitives(
     primitiveSexprs: PrimitiveSExpr[],
   ): FpTextBox {
-    const fpTextBox = new FpTextBox()
+    const fpTextBox = new this()
 
     if (primitiveSexprs.length === 0) {
       throw new Error("fp_text_box requires a text value")
@@ -132,7 +147,10 @@ export class FpTextBox extends SxClass {
     }
 
     const { propertyMap, arrayPropertyMap } =
-      SxClass.parsePrimitivesToClassProperties(structuredPrimitives, this.token)
+      SxClass.parsePrimitivesToClassProperties(
+        structuredPrimitives,
+        FpTextBox.token,
+      )
 
     for (const token of Object.keys(propertyMap)) {
       if (!SUPPORTED_SINGLE_TOKENS.has(token)) {
@@ -155,6 +173,13 @@ export class FpTextBox extends SxClass {
       }
     }
 
+    fpTextBox.border = (
+      propertyMap.border as FpTextBoxBorder | undefined
+    )?.value
+    fpTextBox.knockout = (
+      propertyMap.knockout as FpTextBoxKnockout | undefined
+    )?.value
+    fpTextBox.margins = propertyMap.margins as TableCellMargins | undefined
     fpTextBox._sxStart = propertyMap.start as FpTextBoxStart | undefined
     fpTextBox._sxEnd = propertyMap.end as FpTextBoxEnd | undefined
     fpTextBox._sxPts = propertyMap.pts as Pts | undefined
@@ -297,8 +322,13 @@ export class FpTextBox extends SxClass {
     if (this._sxEnd) children.push(this._sxEnd)
     if (this._sxPts) children.push(this._sxPts)
     if (this._sxAngle) children.push(this._sxAngle)
+    if (this.margins) children.push(this.margins)
     if (this._sxLayer) children.push(this._sxLayer)
     if (this._sxEffects) children.push(this._sxEffects)
+    if (this.border !== undefined)
+      children.push(new FpTextBoxBorder(this.border))
+    if (this.knockout !== undefined)
+      children.push(new FpTextBoxKnockout(this.knockout))
     if (this._sxStroke) children.push(this._sxStroke)
     if (this._sxUuid) children.push(this._sxUuid)
     if (this._sxRenderCache) children.push(this._sxRenderCache)
@@ -306,7 +336,7 @@ export class FpTextBox extends SxClass {
   }
 
   override getString(): string {
-    const lines = ["(fp_text_box"]
+    const lines = [`(${this.token}`]
 
     if (this._sxLocked) {
       lines.push(this._sxLocked.getStringIndented())
@@ -323,6 +353,7 @@ export class FpTextBox extends SxClass {
     return lines.join("\n")
   }
 }
+SxClass.register(TableCellMargins, FpTextBox.token)
 SxClass.register(FpTextBox)
 
 export class FpTextBoxStart extends SxClass {

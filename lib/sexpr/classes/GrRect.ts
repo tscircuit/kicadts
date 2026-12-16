@@ -63,6 +63,9 @@ export class GrRect extends SxClass {
     primitiveSexprs: PrimitiveSExpr[],
   ): GrRect {
     const grRect = new GrRect()
+    if (primitiveSexprs[0] === "locked") {
+      primitiveSexprs = [["locked"], ...primitiveSexprs.slice(1)]
+    }
 
     const { propertyMap, arrayPropertyMap } =
       SxClass.parsePrimitivesToClassProperties(primitiveSexprs, this.token)

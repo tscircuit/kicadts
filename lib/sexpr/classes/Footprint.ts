@@ -12,6 +12,7 @@ import { FootprintClearance } from "./FootprintClearance"
 import { FootprintDescr } from "./FootprintDescr"
 import { FootprintNetTiePadGroups } from "./FootprintNetTiePadGroups"
 import { FootprintPath } from "./FootprintPath"
+import { FootprintStackup } from "./FootprintStackup"
 import { FootprintPrivateLayers } from "./FootprintPrivateLayers"
 import { FootprintSolderMaskMargin } from "./FootprintSolderMaskMargin"
 import { FootprintSolderPasteMargin } from "./FootprintSolderPasteMargin"
@@ -77,6 +78,7 @@ const SINGLE_TOKENS = new Set([
   "thermal_width",
   "thermal_gap",
   "attr",
+  "stackup",
   "private_layers",
   "net_tie_pad_groups",
   "sheetname",
@@ -132,6 +134,7 @@ export interface FootprintConstructorParams {
   thermalWidth?: number | FootprintThermalWidth
   thermalGap?: number | FootprintThermalGap
   attr?: FootprintAttr
+  stackup?: FootprintStackup
   privateLayers?: FootprintPrivateLayers
   netTiePadGroups?: FootprintNetTiePadGroups
   sheetname?: string | FootprintSheetname
@@ -189,6 +192,7 @@ export class Footprint extends SxClass {
   private _sxThermalWidth?: FootprintThermalWidth
   private _sxThermalGap?: FootprintThermalGap
   private _sxAttr?: FootprintAttr
+  private _sxStackup?: FootprintStackup
   private _sxPrivateLayers?: FootprintPrivateLayers
   private _sxNetTiePadGroups?: FootprintNetTiePadGroups
   private _sxSheetname?: FootprintSheetname
@@ -248,6 +252,7 @@ export class Footprint extends SxClass {
       this.thermalWidth = params.thermalWidth
     if (params.thermalGap !== undefined) this.thermalGap = params.thermalGap
     if (params.attr !== undefined) this.attr = params.attr
+    if (params.stackup !== undefined) this.stackup = params.stackup
     if (params.privateLayers !== undefined)
       this.privateLayers = params.privateLayers
     if (params.netTiePadGroups !== undefined)
@@ -400,6 +405,7 @@ export class Footprint extends SxClass {
       | FootprintThermalGap
       | undefined
     footprint._sxAttr = propertyMap.attr as FootprintAttr | undefined
+    footprint._sxStackup = propertyMap.stackup as FootprintStackup | undefined
     footprint._sxPrivateLayers = propertyMap.private_layers as
       | FootprintPrivateLayers
       | undefined
@@ -838,6 +844,14 @@ export class Footprint extends SxClass {
     this._sxAttr = value
   }
 
+  get stackup(): FootprintStackup | undefined {
+    return this._sxStackup
+  }
+
+  set stackup(value: FootprintStackup | undefined) {
+    this._sxStackup = value
+  }
+
   get privateLayers(): FootprintPrivateLayers | undefined {
     return this._sxPrivateLayers
   }
@@ -1085,6 +1099,7 @@ export class Footprint extends SxClass {
     if (this._sxDuplicatePadNumbersAreJumpers) {
       children.push(this._sxDuplicatePadNumbersAreJumpers)
     }
+    if (this._sxStackup) children.push(this._sxStackup)
     if (this._sxPrivateLayers) children.push(this._sxPrivateLayers)
     if (this._sxNetTiePadGroups) children.push(this._sxNetTiePadGroups)
     if (this._sxEmbeddedFonts) children.push(this._sxEmbeddedFonts)
