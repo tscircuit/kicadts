@@ -1,3 +1,5 @@
+import { GrRectStart, GrRectEnd } from "./GrRect"
+import { Layer } from "./Layer"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { parseTableProperties } from "../utils/parseTableProperties"
@@ -15,6 +17,9 @@ import { TextEffects } from "./TextEffects"
 import { Uuid } from "./Uuid"
 
 export interface TableCellConstructorParams {
+  start?: GrRectStart
+  end?: GrRectEnd
+  layer?: Layer
   text?: string
   excludeFromSim?: boolean
   at?: AtInput
@@ -33,6 +38,9 @@ export class TableCell extends SxClass {
   static override parentToken = "cells"
   override token = "table_cell"
 
+  start?: GrRectStart
+  end?: GrRectEnd
+  layer?: Layer
   text = ""
   private _sxExcludeFromSim?: ExcludeFromSim
   private _sxAt?: At
@@ -50,6 +58,9 @@ export class TableCell extends SxClass {
     if (params.text !== undefined) this.text = params.text
     if (params.excludeFromSim !== undefined)
       this.excludeFromSim = params.excludeFromSim
+    this.start = params.start
+    this.end = params.end
+    this.layer = params.layer
     this.at = params.at
     this.size = params.size
     this.margins = params.margins
@@ -68,6 +79,9 @@ export class TableCell extends SxClass {
       primitives.slice(1),
       this.token,
       [
+        "start",
+        "end",
+        "layer",
         "exclude_from_sim",
         "at",
         "size",
@@ -80,7 +94,12 @@ export class TableCell extends SxClass {
         "locked",
       ],
     )
-    const cell = new TableCell({ text })
+    const cell = new TableCell({
+      text,
+      start: propertyMap.start as GrRectStart | undefined,
+      end: propertyMap.end as GrRectEnd | undefined,
+      layer: propertyMap.layer as Layer | undefined,
+    })
     cell._sxExcludeFromSim = propertyMap.exclude_from_sim as
       | ExcludeFromSim
       | undefined
@@ -169,6 +188,9 @@ export class TableCell extends SxClass {
   override getChildren(): SxClass[] {
     const children: Array<SxClass | undefined> = [
       this._sxExcludeFromSim,
+      this.start,
+      this.end,
+      this.layer,
       this._sxAt,
       this._sxSize,
       this._sxMargins,
@@ -190,4 +212,6 @@ export class TableCell extends SxClass {
     ].join("\n")
   }
 }
+SxClass.register(GrRectStart, TableCell.token)
+SxClass.register(GrRectEnd, TableCell.token)
 SxClass.register(TableCell)

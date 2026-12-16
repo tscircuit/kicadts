@@ -1,3 +1,4 @@
+import { Layer } from "./Layer"
 import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 import { parseTableProperties } from "../utils/parseTableProperties"
@@ -12,6 +13,7 @@ import { TableSeparators } from "./TableSeparators"
 import { Uuid } from "./Uuid"
 
 export interface SchematicTableConstructorParams {
+  layer?: Layer
   columnCount?: number
   border?: TableBorder
   separators?: TableSeparators
@@ -26,6 +28,7 @@ export class SchematicTable extends SxClass {
   static override token = "table"
   static override parentToken = "kicad_sch"
   override token = "table"
+  layer?: Layer
   private _sxColumnCount?: TableColumnCount
   private _sxBorder?: TableBorder
   private _sxSeparators?: TableSeparators
@@ -37,6 +40,7 @@ export class SchematicTable extends SxClass {
 
   constructor(params: SchematicTableConstructorParams = {}) {
     super()
+    this.layer = params.layer
     this.columnCount = params.columnCount
     this.border = params.border
     this.separators = params.separators
@@ -51,6 +55,7 @@ export class SchematicTable extends SxClass {
     primitives: PrimitiveSExpr[],
   ): SchematicTable {
     const { propertyMap } = parseTableProperties(primitives, this.token, [
+      ...(this.parentToken === "kicad_pcb" ? ["layer"] : []),
       "column_count",
       "border",
       "separators",
@@ -60,7 +65,7 @@ export class SchematicTable extends SxClass {
       "uuid",
       "locked",
     ])
-    const table = new SchematicTable()
+    const table = new this({ layer: propertyMap.layer as Layer | undefined })
     table._sxColumnCount = propertyMap.column_count as
       | TableColumnCount
       | undefined
@@ -132,6 +137,7 @@ export class SchematicTable extends SxClass {
   override getChildren(): SxClass[] {
     const children: Array<SxClass | undefined> = [
       this._sxColumnCount,
+      this.layer,
       this._sxBorder,
       this._sxSeparators,
       this._sxColumnWidths,

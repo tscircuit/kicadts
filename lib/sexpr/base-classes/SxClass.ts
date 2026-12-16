@@ -59,11 +59,12 @@ export abstract class SxClass {
   /**
    * Should be called after class definition to register the class for parsing
    */
-  static register(newClass: any) {
+  static register(newClass: any, parentToken?: string) {
     if (!newClass.token) {
       throw new Error("Class must have a static override token")
     }
-    const parentKey = newClass.parentToken ?? DEFAULT_PARENT_TOKEN
+    const parentKey =
+      parentToken ?? newClass.parentToken ?? DEFAULT_PARENT_TOKEN
     const existing = SxClass.classes[newClass.token] ?? {}
     existing[parentKey] = newClass
     SxClass.classes[newClass.token] = existing

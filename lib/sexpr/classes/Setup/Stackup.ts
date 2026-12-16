@@ -47,7 +47,7 @@ export class Stackup extends SxClass {
     const { propertyMap, arrayPropertyMap } =
       SxClass.parsePrimitivesToClassProperties(primitiveSexprs, this.token)
 
-    return new Stackup({
+    return new this({
       layers: (arrayPropertyMap.layer as StackupLayer[] | undefined) ?? [],
       copperFinish: propertyMap.copper_finish as StackupCopperFinish,
       dielectricConstraints:

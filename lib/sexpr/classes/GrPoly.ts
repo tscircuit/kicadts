@@ -8,6 +8,7 @@ import { Width } from "./Width"
 import { Pts } from "./Pts"
 import { Xy } from "./Xy"
 import { toStringValue } from "../utils/toStringValue"
+import { GrPolyLocked } from "./GrPolyLocked"
 import { GrPolyNet } from "./GrPolyNet"
 
 export class GrPolyFill extends SxClass {
@@ -36,6 +37,7 @@ export class GrPolyFill extends SxClass {
 SxClass.register(GrPolyFill)
 
 const SUPPORTED_TOKENS = new Set([
+  "locked",
   "pts",
   "xy",
   "layer",
@@ -48,6 +50,7 @@ const SUPPORTED_TOKENS = new Set([
 ])
 
 export interface GrPolyConstructorParams {
+  locked?: boolean
   points?: Pts | Xy[] | Array<{ x: number; y: number }>
   layer?: Layer | string | Array<string | number>
   width?: Width | number
@@ -62,6 +65,7 @@ export class GrPoly extends SxClass {
   static override token = "gr_poly"
   override token = "gr_poly"
 
+  private _sxLocked?: GrPolyLocked
   private _sxPts?: Pts
   private _sxLayer?: Layer
   private _sxWidth?: Width
@@ -73,6 +77,7 @@ export class GrPoly extends SxClass {
 
   constructor(params: GrPolyConstructorParams = {}) {
     super()
+    if (params.locked !== undefined) this.locked = params.locked
     if (params.points !== undefined) this.points = params.points
     if (params.layer !== undefined) this.layer = params.layer
     if (params.width !== undefined) this.width = params.width
@@ -132,6 +137,7 @@ export class GrPoly extends SxClass {
       pts = new Pts(xyEntries)
     }
 
+    grPoly._sxLocked = propertyMap.locked as GrPolyLocked | undefined
     grPoly._sxPts = pts
     grPoly._sxLayer = propertyMap.layer as Layer | undefined
     grPoly._sxWidth = propertyMap.width as Width | undefined
@@ -170,6 +176,14 @@ export class GrPoly extends SxClass {
     }
 
     return grPoly
+  }
+
+  get locked(): boolean {
+    return this._sxLocked?.value ?? false
+  }
+
+  set locked(value: boolean) {
+    this._sxLocked = new GrPolyLocked(value)
   }
 
   get points(): Pts | undefined {
@@ -319,6 +333,7 @@ export class GrPoly extends SxClass {
     if (this._sxStroke) children.push(this._sxStroke)
     if (this._sxWidth) children.push(this._sxWidth)
     if (this._sxFill) children.push(this._sxFill)
+    if (this._sxLocked) children.push(this._sxLocked)
     if (this._sxLayer) children.push(this._sxLayer)
     if (this._sxNet) children.push(this._sxNet)
     if (this._sxUuid) children.push(this._sxUuid)

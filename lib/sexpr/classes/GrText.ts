@@ -9,8 +9,10 @@ import { Layer } from "./Layer"
 import { TextEffects } from "./TextEffects"
 import { Tstamp } from "./Tstamp"
 import { Uuid } from "./Uuid"
-import { Pts } from "./Pts"
+import { RenderCachePolygon as GrTextRenderCachePolygon } from "./RenderCache"
 import { parseYesNo } from "../utils/parseYesNo"
+
+export { GrTextRenderCachePolygon }
 
 export interface GrTextPosition {
   x: number
@@ -426,60 +428,3 @@ export class GrTextRenderCache extends SxClass {
   }
 }
 SxClass.register(GrTextRenderCache)
-
-// polygon element inside render_cache
-export class GrTextRenderCachePolygon extends SxClass {
-  static override token = "polygon"
-  static override parentToken = "render_cache"
-  override token = "polygon"
-
-  private _pts?: Pts
-
-  constructor(params: { pts?: Pts } = {}) {
-    super()
-    if (params.pts !== undefined) this._pts = params.pts
-  }
-
-  static override fromSexprPrimitives(
-    primitiveSexprs: PrimitiveSExpr[],
-  ): GrTextRenderCachePolygon {
-    const polygon = new GrTextRenderCachePolygon()
-
-    for (const primitive of primitiveSexprs) {
-      if (!Array.isArray(primitive) || primitive.length === 0) {
-        continue
-      }
-
-      const parsed = SxClass.parsePrimitiveSexpr(primitive, {
-        parentToken: this.token,
-      })
-
-      if (parsed instanceof Pts) {
-        polygon._pts = parsed
-      }
-    }
-
-    return polygon
-  }
-
-  get pts(): Pts | undefined {
-    return this._pts
-  }
-
-  set pts(value: Pts | undefined) {
-    this._pts = value
-  }
-
-  override getChildren(): SxClass[] {
-    return this._pts ? [this._pts] : []
-  }
-
-  override getString(): string {
-    if (!this._pts) return "(polygon)"
-    const lines = ["(polygon"]
-    lines.push(this._pts.getStringIndented())
-    lines.push(")")
-    return lines.join("\n")
-  }
-}
-SxClass.register(GrTextRenderCachePolygon)

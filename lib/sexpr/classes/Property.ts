@@ -10,6 +10,7 @@ import { PropertyHide } from "./PropertyHide"
 import { PropertyShowName } from "./PropertyShowName"
 import { PropertyUnlocked } from "./PropertyUnlocked"
 import { SymbolPropertyId } from "./Symbol"
+import type { RenderCache } from "./RenderCache"
 import type { TextEffects } from "./TextEffects"
 import { Uuid } from "./Uuid"
 import { Xy } from "./Xy"
@@ -20,6 +21,7 @@ const SUPPORTED_SINGLE_CHILDREN = new Set([
   "layer",
   "uuid",
   "effects",
+  "render_cache",
   "unlocked",
   "show_name",
   "do_not_autoplace",
@@ -57,6 +59,7 @@ export interface PropertyConstructorParams {
   layer?: Layer | Array<string | number> | string
   uuid?: string | Uuid
   effects?: TextEffects
+  renderCache?: RenderCache
   unlocked?: boolean | PropertyUnlocked
   showName?: boolean | PropertyShowName
   doNotAutoplace?: boolean | PropertyDoNotAutoplace
@@ -75,6 +78,7 @@ export class Property extends SxClass {
   private _sxLayer?: Layer
   private _sxUuid?: Uuid
   private _sxEffects?: TextEffects
+  renderCache?: RenderCache
   private _sxUnlocked?: PropertyUnlocked
   private _sxShowName?: PropertyShowName
   private _sxDoNotAutoplace?: PropertyDoNotAutoplace
@@ -108,6 +112,7 @@ export class Property extends SxClass {
       if (params.uuid !== undefined) {
         this.uuid = params.uuid
       }
+      this.renderCache = params.renderCache
       if (params.effects !== undefined) {
         this.effects = params.effects
       }
@@ -201,6 +206,7 @@ export class Property extends SxClass {
     property._sxXy = xy
     property._sxLayer = propertyMap.layer as Layer | undefined
     property._sxUuid = propertyMap.uuid as Uuid | undefined
+    property.renderCache = propertyMap.render_cache as RenderCache | undefined
     property._sxEffects = propertyMap.effects as TextEffects | undefined
     property._sxUnlocked = propertyMap.unlocked as PropertyUnlocked | undefined
     property._sxShowName = propertyMap.show_name as PropertyShowName | undefined
@@ -342,6 +348,7 @@ export class Property extends SxClass {
     if (this._sxHide) children.push(this._sxHide)
     if (this._sxUuid) children.push(this._sxUuid)
     if (this._sxEffects) children.push(this._sxEffects)
+    if (this.renderCache) children.push(this.renderCache)
     return children
   }
 
