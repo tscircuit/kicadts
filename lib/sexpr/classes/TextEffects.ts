@@ -376,6 +376,18 @@ export class TextEffectsFontBold extends SxPrimitiveBoolean {
     super(value ?? true)
   }
 
+  static override fromSexprPrimitives(
+    primitiveSexprs: PrimitiveSExpr[],
+  ): TextEffectsFontBold {
+    if (primitiveSexprs.length === 0) {
+      return new TextEffectsFontBold(true)
+    }
+    return SxPrimitiveBoolean.fromSexprPrimitives.call(
+      this,
+      primitiveSexprs,
+    ) as TextEffectsFontBold
+  }
+
   override getString(): string {
     return `(bold ${this.value ? "yes" : "no"})`
   }
@@ -391,6 +403,18 @@ export class TextEffectsFontItalic extends SxPrimitiveBoolean {
     super(value ?? true)
   }
 
+  static override fromSexprPrimitives(
+    primitiveSexprs: PrimitiveSExpr[],
+  ): TextEffectsFontItalic {
+    if (primitiveSexprs.length === 0) {
+      return new TextEffectsFontItalic(true)
+    }
+    return SxPrimitiveBoolean.fromSexprPrimitives.call(
+      this,
+      primitiveSexprs,
+    ) as TextEffectsFontItalic
+  }
+
   override getString(): string {
     return `(italic ${this.value ? "yes" : "no"})`
   }
@@ -404,6 +428,18 @@ class TextEffectsHide extends SxPrimitiveBoolean {
 
   constructor(value?: boolean) {
     super(value ?? true)
+  }
+
+  static override fromSexprPrimitives(
+    primitiveSexprs: PrimitiveSExpr[],
+  ): TextEffectsHide {
+    if (primitiveSexprs.length === 0) {
+      return new TextEffectsHide(true)
+    }
+    return SxPrimitiveBoolean.fromSexprPrimitives.call(
+      this,
+      primitiveSexprs,
+    ) as TextEffectsHide
   }
 
   override getString(): string {

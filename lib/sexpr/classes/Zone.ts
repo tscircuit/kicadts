@@ -149,17 +149,27 @@ export class Zone extends SxClass {
 
   static override fromSexprPrimitives(primitiveSexprs: PrimitiveSExpr[]): Zone {
     const zone = new Zone()
+    const structuredPrimitives: PrimitiveSExpr[] = []
+    let sawBareLocked = false
 
     for (const primitive of primitiveSexprs) {
+      if (primitive === "locked") {
+        if (sawBareLocked) {
+          throw new Error("zone does not support repeated locked tokens")
+        }
+        sawBareLocked = true
+        continue
+      }
       if (!Array.isArray(primitive) || typeof primitive[0] !== "string") {
         throw new Error(
           `zone encountered invalid child expression: ${JSON.stringify(primitive)}`,
         )
       }
+      structuredPrimitives.push(primitive)
     }
 
     const { propertyMap, arrayPropertyMap } =
-      SxClass.parsePrimitivesToClassProperties(primitiveSexprs, this.token)
+      SxClass.parsePrimitivesToClassProperties(structuredPrimitives, this.token)
 
     for (const [token, entries] of Object.entries(arrayPropertyMap)) {
       if (!SUPPORTED_TOKENS.has(token)) {
@@ -180,7 +190,14 @@ export class Zone extends SxClass {
     zone._sxTstamp = propertyMap.tstamp as Tstamp | undefined
     zone._sxUuid = propertyMap.uuid as Uuid | undefined
     const locked = propertyMap.locked as ZoneLocked | undefined
-    zone._sxLocked = locked && locked.value ? locked : undefined
+    if (locked && sawBareLocked) {
+      throw new Error('zone does not support repeated child token "locked"')
+    }
+    zone._sxLocked = sawBareLocked
+      ? new ZoneLocked(true)
+      : locked && locked.value
+        ? locked
+        : undefined
     zone._sxName = propertyMap.name as ZoneName | undefined
     zone._sxHatch = propertyMap.hatch as ZoneHatch | undefined
     zone._sxPriority = propertyMap.priority as ZonePriority | undefined
