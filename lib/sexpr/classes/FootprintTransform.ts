@@ -31,8 +31,12 @@ export class FootprintTransform extends SxClass {
   }
 
   toAt(): At | undefined {
-    if (!this.translate) return undefined
-    return new At([this.translate.x, this.translate.y, this.rotate?.angle])
+    if (!this.translate && !this.rotate) return undefined
+    return new At([
+      this.translate?.x ?? 0,
+      this.translate?.y ?? 0,
+      this.rotate?.angle,
+    ])
   }
 
   override getChildren(): SxClass[] {
@@ -108,10 +112,9 @@ export class FootprintTransformScale extends SxClass {
   static override fromSexprPrimitives(
     primitiveSexprs: PrimitiveSExpr[],
   ): FootprintTransformScale {
-    return new FootprintTransformScale(
-      toNumberValue(primitiveSexprs[0]) ?? 1,
-      toNumberValue(primitiveSexprs[1]) ?? 1,
-    )
+    const x = toNumberValue(primitiveSexprs[0]) ?? 1
+    const y = toNumberValue(primitiveSexprs[1]) ?? x
+    return new FootprintTransformScale(x, y)
   }
 
   override getString(): string {

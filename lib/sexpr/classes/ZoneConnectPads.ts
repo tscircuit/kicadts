@@ -21,8 +21,8 @@ export class ZoneConnectPads extends SxClass {
     } = {},
   ) {
     super()
-    if (params.mode !== undefined) this.mode = params.mode
     if (params.enabled !== undefined) this.enabled = params.enabled
+    if (params.mode !== undefined) this.mode = params.mode
     if (params.clearance !== undefined) this.clearance = params.clearance
   }
 
@@ -33,10 +33,16 @@ export class ZoneConnectPads extends SxClass {
     for (const primitive of primitiveSexprs) {
       const enabled = parseYesNo(primitive)
       if (enabled !== undefined) {
+        if (connectPads._mode !== undefined) {
+          throw new Error("zone connect_pads encountered duplicate mode")
+        }
         connectPads.enabled = enabled
         continue
       }
       if (primitive === "thru_hole_only") {
+        if (connectPads._mode !== undefined) {
+          throw new Error("zone connect_pads encountered duplicate mode")
+        }
         connectPads.mode = primitive
         continue
       }

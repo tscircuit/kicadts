@@ -20,8 +20,12 @@ export abstract class SxPrimitiveBoolean extends SxClass {
     let booleanVal: boolean
     if (typeof rawVal === "boolean") {
       booleanVal = rawVal
+    } else if (typeof rawVal === "number") {
+      booleanVal = rawVal !== 0
     } else if (typeof rawVal === "string") {
-      booleanVal = rawVal === "true" || rawVal === "yes"
+      const normalized = rawVal.trim().toLowerCase()
+      booleanVal =
+        normalized === "true" || normalized === "yes" || normalized === "1"
     } else {
       booleanVal = false
     }

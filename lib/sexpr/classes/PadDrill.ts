@@ -134,14 +134,17 @@ export class PadDrill extends SxClass {
   override getString(): string {
     const tokens: string[] = []
     if (this._oval) tokens.push("oval")
-    if (this._diameterSpecified) tokens.push(String(this._diameter))
+    if (this._diameterSpecified || this._width !== undefined) {
+      tokens.push(String(this._diameter))
+    }
     if (this._width !== undefined) tokens.push(String(this._width))
 
+    const header = `(drill${tokens.length > 0 ? ` ${tokens.join(" ")}` : ""}`
     if (!this._sxOffset) {
-      return `(drill ${tokens.join(" ")})`
+      return `${header})`
     }
 
-    const lines = [`(drill${tokens.length > 0 ? ` ${tokens.join(" ")}` : ""}`]
+    const lines = [header]
     lines.push(this._sxOffset.getStringIndented())
     lines.push(")")
     return lines.join("\n")

@@ -1,6 +1,7 @@
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
-import { SxClass } from "./SxClass"
 import { quoteIfNeeded } from "../utils/quoteSExprString"
+import { toStringValue } from "../utils/toStringValue"
+import { SxClass } from "./SxClass"
 
 export abstract class SxPrimitiveString extends SxClass {
   value: string
@@ -17,8 +18,9 @@ export abstract class SxPrimitiveString extends SxClass {
   static override fromSexprPrimitives(
     primitiveSexprs: PrimitiveSExpr[],
   ): SxPrimitiveString {
+    const value = toStringValue(primitiveSexprs[0]) ?? ""
     // @ts-ignore
-    return new this(primitiveSexprs[0] as string)
+    return new this(value)
   }
 
   override getString() {
