@@ -2,17 +2,7 @@ import { SxClass } from "../base-classes/SxClass"
 import type { PrimitiveSExpr } from "../parseToPrimitiveSExpr"
 
 export type StandardPaperSize =
-  | "A0"
-  | "A1"
-  | "A2"
-  | "A3"
-  | "A4"
-  | "A5"
-  | "A"
-  | "B"
-  | "C"
-  | "D"
-  | "E"
+  "A0" | "A1" | "A2" | "A3" | "A4" | "A5" | "A" | "B" | "C" | "D" | "E"
 
 export class Paper extends SxClass {
   static override token = "paper"
