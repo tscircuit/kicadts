@@ -32,6 +32,7 @@ import { Uuid } from "./Uuid"
 import { Tstamp } from "./Tstamp"
 import { Width } from "./Width"
 import { PadTeardrops } from "./PadTeardrops"
+import { PadTenting } from "./PadTenting"
 import { PadRectDelta } from "./PadRectDelta"
 
 const SINGLE_TOKENS = new Set([
@@ -65,6 +66,7 @@ const SINGLE_TOKENS = new Set([
   "remove_unused_layers",
   "keep_end_layers",
   "teardrops",
+  "tenting",
 ])
 
 const MULTI_TOKENS = new Set(["property"])
@@ -117,6 +119,7 @@ export interface FootprintPadConstructorParams {
   options?: PadOptions
   primitives?: PadPrimitives
   teardrops?: PadTeardrops
+  tenting?: PadTenting
 }
 
 export class FootprintPad extends SxClass {
@@ -159,6 +162,7 @@ export class FootprintPad extends SxClass {
   private _sxOptions?: PadOptions
   private _sxPrimitives?: PadPrimitives
   private _sxTeardrops?: PadTeardrops
+  private _sxTenting?: PadTenting
 
   constructor(
     params?: FootprintPadConstructorParams | string,
@@ -218,6 +222,7 @@ export class FootprintPad extends SxClass {
     if (p.options !== undefined) this.options = p.options
     if (p.primitives !== undefined) this.primitives = p.primitives
     if (p.teardrops !== undefined) this.teardrops = p.teardrops
+    if (p.tenting !== undefined) this.tenting = p.tenting
   }
 
   static override fromSexprPrimitives(
@@ -318,6 +323,7 @@ export class FootprintPad extends SxClass {
     ensureSingle(arrayPropertyMap, "thermal_bridge_angle")
     ensureSingle(arrayPropertyMap, "options")
     ensureSingle(arrayPropertyMap, "primitives")
+    ensureSingle(arrayPropertyMap, "tenting")
 
     pad._sxAt = propertyMap.at as At | undefined
     pad._sxSize = propertyMap.size as PadSize | undefined
@@ -374,6 +380,7 @@ export class FootprintPad extends SxClass {
       pad._sxKeepEndLayers
     pad._sxTeardrops =
       (arrayPropertyMap.teardrops?.[0] as PadTeardrops | undefined) ?? undefined
+    pad._sxTenting = propertyMap.tenting as PadTenting | undefined
 
     return pad
   }
@@ -743,6 +750,14 @@ export class FootprintPad extends SxClass {
     this._sxTeardrops = value
   }
 
+  get tenting(): PadTenting | undefined {
+    return this._sxTenting
+  }
+
+  set tenting(value: PadTenting | undefined) {
+    this._sxTenting = value
+  }
+
   get zoneLayerConnections(): PadZoneLayerConnections | undefined {
     return this._sxZoneLayerConnections
   }
@@ -779,6 +794,7 @@ export class FootprintPad extends SxClass {
     if (this._sxThermalWidth) children.push(this._sxThermalWidth)
     if (this._sxThermalGap) children.push(this._sxThermalGap)
     if (this._sxThermalBridgeAngle) children.push(this._sxThermalBridgeAngle)
+    if (this._sxTenting) children.push(this._sxTenting)
     if (this._sxTstamp) children.push(this._sxTstamp)
     if (this._sxUuid) children.push(this._sxUuid)
     if (this._sxRemoveUnusedLayers) children.push(this._sxRemoveUnusedLayers)
