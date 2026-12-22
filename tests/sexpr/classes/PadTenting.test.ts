@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { FootprintPad, PadTenting, SxClass } from "lib/sexpr"
 
-// Pad from KiCad's cm5_minima demo board (KiCad 9).
+// Pad from KiCad's cm5_minima demo board (format 20250513, after KiCad 9).
 const tentedPad = `(pad "1" smd roundrect
   (at -1.1375 -0.95 180)
   (size 1.325 0.6)
@@ -34,6 +34,19 @@ test("pads keep their tenting", () => {
 
   const [reparsed] = SxClass.parse(text)
   expect((reparsed as FootprintPad).tenting?.front).toBe("none")
+})
+
+// KiCad 9 writes (tenting none) on the pads of CERN's C500V4P footprint and
+// (tenting front back) on those of MTG270_500_NPTH_8FCVIAS_BOTSM.
+test("pads keep the list of tented sides KiCad 9 writes", () => {
+  for (const sides of [["front", "back"], ["front"], ["back"], ["none"]]) {
+    const list = `(tenting ${sides.join(" ")})`
+    const [pad] = SxClass.parse(
+      `(pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") ${list})`,
+    )
+    expect((pad as FootprintPad).tenting?.sides).toEqual(sides)
+    expect((pad as FootprintPad).getString()).toContain(`  ${list}\n`)
+  }
 })
 
 test("pad tenting can be set per side", () => {
